@@ -12,8 +12,7 @@ import { Kbd } from '@/ui/kbd';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from '@/ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { Segmented } from '@/ui/segmented';
-import { Toaster } from '@/ui/toaster';
-import { Tip, TooltipProvider } from '@/ui/tooltip';
+import { Tip } from '@/ui/tooltip';
 
 const TITLES = [
   'Hafta 5 — Transformer ve RAG',
@@ -75,8 +74,7 @@ export default function Kit() {
   const [model, setModel] = useState('gemma');
 
   return (
-    <TooltipProvider>
-      <div className="min-h-dvh">
+    <div className="min-h-dvh">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-10 sm:px-10">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <Lockup variant={variant} className="text-[1.375rem]" />
@@ -338,8 +336,6 @@ export default function Kit() {
             </div>
           </Section>
         </div>
-        <Toaster />
       </div>
-    </TooltipProvider>
   );
 }

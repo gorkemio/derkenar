@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 /**
  * Derkenar teması: Gece (varsayılan, koyu), Kâğıt (açık), Sistem (işletim sistemini izler).
@@ -47,8 +47,6 @@ let currentReading: ReadingSize = typeof window === 'undefined' ? 'orta' : readS
 function applyTheme(theme: Theme) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (meta) meta.content = theme === 'kagit' ? 'light' : theme === 'sistem' ? 'light dark' : 'dark';
-  // Geçiş dönemi: eski bileşenlerdeki `dark:` sınıfları için
-  document.documentElement.classList.toggle('dark', resolveTheme(theme) === 'gece');
 }
 
 function applyReading(size: ReadingSize) {
@@ -122,15 +120,4 @@ export function useAppearance() {
   const snap = useSyncExternalStore(subscribe, snapshot, () => 'gece|gece|orta');
   const [theme, mode, reading] = snap.split('|') as [Theme, ThemeMode, ReadingSize];
   return { theme, mode, reading, setTheme, setReadingSize };
-}
-
-/* ---------- Geçiş dönemi: eski bileşenler için iki durumlu arayüz (silinecek) ---------- */
-
-export type ResolvedTheme = 'light' | 'dark';
-
-export function useColorScheme() {
-  const { mode } = useAppearance();
-  const toggle = useCallback(() => setTheme(mode === 'gece' ? 'kagit' : 'gece'), [mode]);
-  const resolved: ResolvedTheme = mode === 'gece' ? 'dark' : 'light';
-  return { resolved, isPinned: true, toggle };
 }

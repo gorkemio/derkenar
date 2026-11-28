@@ -64,96 +64,16 @@
 
   --ease-out: var(--ease-out);
   --ease-in-out: var(--ease-in-out);
-
-  /* --- Geçiş dönemi uyumluluğu: eski bileşenler yeniden yazılınca silinecek --- */
-  --color-background: var(--paper);
-  --color-foreground: var(--ink);
-  --color-card: var(--raised);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--raised);
-  --color-popover-foreground: var(--ink);
-  --color-sidebar: var(--paper);
-  --color-primary: var(--mark);
-  --color-primary-foreground: var(--on-mark);
-  --color-secondary: var(--press);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--press);
-  --color-muted-foreground: var(--ink-3);
-  --color-accent: var(--mark);
-  --color-accent-foreground: var(--on-mark);
-  --color-teal: var(--emre);
-  --color-destructive: var(--danger);
-  --color-destructive-foreground: #fff;
-  --color-border: var(--rule);
-  --color-input: var(--rule);
-  --color-ring: var(--mark-wash-strong);
-  --color-success: var(--ok);
-  --color-warn: var(--kaan);
-  --font-mono: var(--font-ui);
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
 }
 
-/* --- Geçiş dönemi uyumluluğu (eski bileşenler) --- */
-@custom-variant dark (&:where(.dark, .dark *));
-
-* {
-  border-color: var(--rule);
-}
-
-dialog.studio-dialog {
-  padding: 0;
-  margin: auto;
-  border: 1px solid var(--float-border);
-  border-radius: var(--r-float);
-  background: var(--raised);
-  color: var(--ink);
-  box-shadow: 0 16px 40px -14px var(--shadow-color);
-}
-dialog.studio-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-dialog.studio-dialog::backdrop {
-  background: rgb(8 7 6 / 0.55);
-  backdrop-filter: blur(4px);
-}
-.bg-dots,
-.bg-studio-dots {
-  background-image: radial-gradient(var(--rule-strong) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-.studio-scroll {
-  scrollbar-width: thin;
-}
-.text-shimmer {
-  color: var(--ink-3);
-}
-.svg-diagram-stage svg {
-  max-width: 100%;
-  height: auto;
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--rule);
   }
 }
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-}
-@keyframes dash-march {
-  to {
-    stroke-dashoffset: -22;
-  }
-}
+
 @keyframes eq-bar {
   0%,
   100% {
@@ -166,4 +86,19 @@ dialog.studio-dialog::backdrop {
 .eq-bar {
   transform-origin: bottom;
   animation: eq-bar 0.9s ease-in-out infinite;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 7vmax 5vmax;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+  }
 }

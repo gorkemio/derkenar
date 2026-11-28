@@ -11,8 +11,6 @@
         m.content = t === 'kagit' ? 'light' : t === 'sistem' ? 'light dark' : 'dark';
         var o = localStorage.getItem('derkenar:okuma');
         if (o === 'kucuk' || o === 'buyuk') document.documentElement.dataset.okuma = o;
-        var dark = m.content === 'dark' || (m.content !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
       } catch (e) {}
     </script>
     <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)" />
