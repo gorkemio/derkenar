@@ -1,0 +1,113 @@
+export type OcrModel = 'dots-ocr' | 'deepseek-ocr-2';
+export type ChatModel = 'gemma-4-31b' | 'glm-5.3';
+export type VoiceId = 'deniz' | 'ece' | 'emre' | 'kaan';
+export type AudioMode = 'summary' | 'podcast';
+export type AudioLength = 'short' | 'medium';
+
+export interface OcrLayoutBlock {
+  bbox: [number, number, number, number];
+  category: string;
+  text: string;
+}
+
+export interface DocumentPage {
+  page: number;
+  width?: number;
+  height?: number;
+  text: string;
+  blocks?: OcrLayoutBlock[];
+}
+
+export interface DiagramItem {
+  id: string;
+  documentId: string;
+  pageNumber: number;
+  title: string;
+  svgContent: string;
+  createdAt: string;
+}
+
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  filename: string;
+  mimeType: string;
+  ocrModel: string;
+  pageCount: number;
+  chunkCount: number;
+  diagramCount: number;
+  audioCount: number;
+  createdAt: string;
+}
+
+export interface DocumentDetail extends DocumentSummary {
+  rawText: string;
+  pages: DocumentPage[];
+  diagrams: DiagramItem[];
+}
+
+export interface SearchHit {
+  chunkId: string;
+  documentId: string;
+  documentTitle: string;
+  pageNumber: number;
+  content: string;
+  vectorScore: number;
+  rerankScore: number;
+}
+
+export interface QaResponse {
+  answer: string;
+  model: ChatModel;
+  citations: SearchHit[];
+}
+
+export interface PodcastLine {
+  index: number;
+  speaker: string;
+  voice: VoiceId;
+  text: string;
+  startSec: number;
+  endSec: number;
+}
+
+export interface AudioArtifact {
+  id: string;
+  documentId: string;
+  mode: AudioMode;
+  title: string;
+  chatModel: ChatModel;
+  voices: VoiceId[];
+  durationSec: number;
+  audioUrl: string;
+  transcript: PodcastLine[];
+  createdAt: string;
+}
+
+export interface TermsStatus {
+  currentVersion: number;
+  isMaterial: boolean;
+  docPath: string;
+  accepted: boolean;
+}
+
+export interface ApiStatus {
+  configured: boolean;
+  baseUrl: string;
+  terms: TermsStatus | null;
+  termsError: string | null;
+  dailyRemainingTokens: number | null;
+  quotaRaw: Record<string, unknown> | null;
+}
+
+export const VOICE_OPTIONS: ReadonlyArray<{
+  id: VoiceId;
+  label: string;
+  gender: 'Kadın' | 'Erkek';
+  note: string;
+}> = [
+  { id: 'deniz', label: 'Deniz', gender: 'Kadın', note: 'Akıcı ve sıcak anlatım' },
+  { id: 'ece', label: 'Ece', gender: 'Kadın', note: 'Net ve enerjik ton' },
+  { id: 'emre', label: 'Emre', gender: 'Erkek', note: 'Dengeli ve açıklayıcı' },
+  { id: 'kaan', label: 'Kaan', gender: 'Erkek', note: 'Derin ve sakin ton' },
+];
