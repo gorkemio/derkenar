@@ -45,27 +45,27 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>📖 Oku</h3>
+      <h3>📖&nbsp; Oku</h3>
       PDF (en çok 20 sayfa), defter fotoğrafı, Markdown ya da düz metin ekle. Metin sayfa sayfa çıkarılır, şemalar metindeki yerinde temizlenmiş SVG şekiller olarak durur. Fihrist, okuma boyutu ve iki tema (Gece, Kâğıt) okumayı kolaylaştırır.
     </td>
     <td width="50%" valign="top">
-      <h3>✍️ Kenara sor</h3>
+      <h3>✍️&nbsp; Kenara sor</h3>
       Sorular yalnızca belgedeki parçalara dayanarak, yazılırken akarak yanıtlanır. Yanıttaki harfli atıfların üzerine gelince sayfadaki paragraf işaretlenir, tıklayınca sayfa oraya kayar. Bir pasajı seçip <b>Açıkla</b>, <b>Sor</b> ya da <b>Not düş</b> diyebilirsin; bütün notlar saklanır.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎧 Dinle</h3>
+      <h3>🎧&nbsp; Dinle</h3>
       Belgeden iki sunuculu bir sohbet ya da tek sesli bir özet üret. Dört Türkçe ses (Deniz, Ece, Emre, Kaan) önceden dinlenebilir. Bölüm altta yüzen bir oynatıcıda çalar; açınca transkriptin şarkı sözü gibi aktığı dinleme odasına dönüşür.
     </td>
     <td width="50%" valign="top">
-      <h3>🗂️ Rafın tamamına sor</h3>
+      <h3>🗂️&nbsp; Rafın tamamına sor</h3>
       Raf ekranından bütün belgelere aynı anda soru sorabilir, <kbd>⌘</kbd> <kbd>K</kbd> ile bütün belgelerde anlamsal arama yapabilirsin; sonuç seçilince ilgili paragraf açılır.
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <h3>🎨 Her belgenin kendi ebru kapağı</h3>
+      <h3>🎨&nbsp; Her belgenin kendi ebru kapağı</h3>
       Kapaklar, belge kimliğinden geleneksel ebru tekniğinin matematiğiyle üretilir: battal, gelgit, taraklı ve bülbül yuvası desenleri, beş klasik palet. Aynı belge her zaman aynı kapağı alır.
     </td>
   </tr>
