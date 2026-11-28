@@ -1,76 +1,116 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png" />
-    <img src="docs/assets/banner-light.png" alt="Derkenar" width="440" />
+    <img src="docs/assets/banner-light.png" alt="Derkenar" width="420" />
   </picture>
 </p>
 
 <p align="center">
-  PDF'leri ve defter fotoğraflarını okunabilir, sayfa atıflı sorgulanabilir ve dinlenebilir hâle getiren,<br />
-  yerelde çalışan Türkçe ders notu stüdyosu.
+  <b>Ders notlarını oku, kenarına sor, sohbet olarak dinle.</b><br />
+  <sub>PDF'leri ve defter fotoğraflarını okunabilir, sayfa atıflı sorgulanabilir ve dinlenebilir hâle getiren, yerelde çalışan Türkçe ders notu stüdyosu.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/okuyucu.png" alt="Belge sahnede, sorular ve yanıtlar sayfanın kenarında" width="100%" />
+  <img src="https://img.shields.io/badge/Node.js-22.13%2B-e8a94b?style=flat-square&labelColor=0e0d0c&logo=nodedotjs&logoColor=white" alt="Node.js 22.13+" />
+  <img src="https://img.shields.io/badge/React-19-e8a94b?style=flat-square&labelColor=0e0d0c&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/Hono-API-e8a94b?style=flat-square&labelColor=0e0d0c&logo=hono&logoColor=white" alt="Hono" />
+  <img src="https://img.shields.io/badge/SQLite-yerel-e8a94b?style=flat-square&labelColor=0e0d0c&logo=sqlite&logoColor=white" alt="SQLite, yerel" />
+  <img src="https://img.shields.io/badge/lisans-MIT-e8a94b?style=flat-square&labelColor=0e0d0c" alt="MIT lisansı" />
 </p>
 
+<p align="center">
+  <a href="#neler-yapabilir">Özellikler</a> ·
+  <a href="#ekran-görüntüleri">Ekranlar</a> ·
+  <a href="#nasıl-çalışır">Nasıl çalışır?</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#kullanım">Kullanım</a> ·
+  <a href="#geliştirme">Geliştirme</a>
+</p>
+
+<br />
+
+<p align="center">
+  <img src="docs/screenshots/oda.png" alt="Dinleme odası: solda ebru kapak ve oynatıcı, sağda şarkı sözü gibi akan transkript" width="100%" />
+  <br />
+  <sub><b>Dinleme odası</b> · şarkı sözü gibi akan transkript</sub>
+</p>
+
+<br />
+
+> [!NOTE]
 > **Derkenar**, eski yazmalarda sayfa kenarına düşülen açıklama notunun adıdır. Uygulama da bunu yapar: belge sahnede kalır, sorduğun sorular ve yanıtlar sayfanın kenarına düşer, her yanıt dayandığı paragrafı gösterir. Notu bir de iki sunuculu kısa bir sohbet olarak dinleyebilirsin.
-
-## İçindekiler
-
-- [Neler yapabilir?](#neler-yapabilir)
-- [Ekran görüntüleri](#ekran-görüntüleri)
-- [Tasarım](#tasarım)
-- [Nasıl çalışır?](#nasıl-çalışır)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Proje yapısı](#proje-yapısı)
-- [API](#api)
-- [Geliştirme](#geliştirme)
-- [Lisans](#lisans)
 
 ## Neler yapabilir?
 
-**Oku.** PDF (en çok 20 sayfa), defter fotoğrafı, Markdown ya da düz metin ekle. Metin sayfa sayfa çıkarılır, şemalar metindeki yerinde temizlenmiş SVG şekiller olarak durur. Fihrist, okuma boyutu ve iki tema (Gece, Kâğıt) okumayı kolaylaştırır.
-
-**Kenara sor.** Sorular yalnızca belgedeki parçalara dayanarak, yazılırken akarak yanıtlanır. Bekleme satırı gerçek aşamayı söyler: kaynaklar aranıyor, sıralanıyor, yazılıyor. Yanıttaki harfli atıfların üzerine gelince sayfadaki paragraf işaretlenir, tıklayınca sayfa oraya kayar. Bir pasajı seçip **Açıkla** diyebilir, pasajla ilgili soru sorabilir ya da kendi notunu düşebilirsin. Bütün notlar saklanır.
-
-**Rafın tamamına sor.** Raf ekranından bütün belgelere aynı anda soru sorabilir, ⌘K ile bütün belgelerde anlamsal arama yapabilirsin; sonuç seçilince ilgili paragraf açılır.
-
-**Dinle.** Belgeden iki sunuculu bir sohbet ya da tek sesli bir özet üret. Dört Türkçe ses (Deniz, Ece, Emre, Kaan) önceden dinlenebilir. Üretim gerçek ilerlemeyle izlenir ve arka planda sürer. Bölüm altta yüzen bir oynatıcıda çalar; açınca, transkriptin şarkı sözü gibi aktığı bir dinleme odasına dönüşür.
-
-**Her belgenin kendi kapağı var.** Kapaklar, belge kimliğinden geleneksel ebru tekniğinin matematiğiyle üretilir: battal, gelgit, taraklı ve bülbül yuvası desenleri, beş klasik palet.
-
-## Ekran görüntüleri
-
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/raf.png" alt="Raf" /></td>
-    <td width="50%"><img src="docs/screenshots/secim-kagit.png" alt="Seçim çubuğu, Kâğıt teması" /></td>
+    <td width="50%" valign="top">
+      <h3>📖 Oku</h3>
+      PDF (en çok 20 sayfa), defter fotoğrafı, Markdown ya da düz metin ekle. Metin sayfa sayfa çıkarılır, şemalar metindeki yerinde temizlenmiş SVG şekiller olarak durur. Fihrist, okuma boyutu ve iki tema (Gece, Kâğıt) okumayı kolaylaştırır.
+    </td>
+    <td width="50%" valign="top">
+      <h3>✍️ Kenara sor</h3>
+      Sorular yalnızca belgedeki parçalara dayanarak, yazılırken akarak yanıtlanır. Yanıttaki harfli atıfların üzerine gelince sayfadaki paragraf işaretlenir, tıklayınca sayfa oraya kayar. Bir pasajı seçip <b>Açıkla</b>, <b>Sor</b> ya da <b>Not düş</b> diyebilirsin; bütün notlar saklanır.
+    </td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Raf</b> · ebru kapaklı defterler ve bütün notlara soru</sub></td>
-    <td align="center"><sub><b>Kâğıt</b> · seçili pasaja açıkla, sor, not düş</sub></td>
+    <td width="50%" valign="top">
+      <h3>🎧 Dinle</h3>
+      Belgeden iki sunuculu bir sohbet ya da tek sesli bir özet üret. Dört Türkçe ses (Deniz, Ece, Emre, Kaan) önceden dinlenebilir. Bölüm altta yüzen bir oynatıcıda çalar; açınca transkriptin şarkı sözü gibi aktığı dinleme odasına dönüşür.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🗂️ Rafın tamamına sor</h3>
+      Raf ekranından bütün belgelere aynı anda soru sorabilir, <kbd>⌘</kbd> <kbd>K</kbd> ile bütün belgelerde anlamsal arama yapabilirsin; sonuç seçilince ilgili paragraf açılır.
+    </td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/oda.png" alt="Dinleme odası" /></td>
-    <td width="50%"><img src="docs/screenshots/yeni-bolum-kagit.png" alt="Yeni bölüm" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Dinleme odası</b> · şarkı sözü gibi akan transkript</sub></td>
-    <td align="center"><sub><b>Yeni bölüm</b> · sunucuları seç, seslerini önceden dinle</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/palet.png" alt="Komut paleti araması" /></td>
-    <td width="50%"><img src="docs/screenshots/ilk-acilis.png" alt="İlk açılış" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>⌘K</b> · bütün belgelerde anlamsal arama</sub></td>
-    <td align="center"><sub><b>İlk açılış</b> · dosyayı bırak ya da örnek notla dene</sub></td>
+    <td colspan="2" valign="top">
+      <h3>🎨 Her belgenin kendi ebru kapağı</h3>
+      Kapaklar, belge kimliğinden geleneksel ebru tekniğinin matematiğiyle üretilir: battal, gelgit, taraklı ve bülbül yuvası desenleri, beş klasik palet. Aynı belge her zaman aynı kapağı alır.
+    </td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/screenshots/mobil.png" alt="Mobil görünüm" width="300" /></p>
+## Ekran görüntüleri
+
+<p align="center">
+  <img src="docs/screenshots/okuyucu.png" alt="Belge sahnede, sorular ve yanıtlar sayfanın kenarında" width="100%" />
+  <br />
+  <sub><b>Okuyucu</b> · belge sahnede, sorular ve atıflı yanıtlar sayfanın kenarında</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/raf.png" alt="Raf" /><br />
+      <sub><b>Raf</b> · ebru kapaklı defterler ve bütün notlara soru</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/secim-kagit.png" alt="Seçim çubuğu, Kâğıt teması" /><br />
+      <sub><b>Kâğıt</b> · seçili pasaja açıkla, sor, not düş</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/yeni-bolum-kagit.png" alt="Yeni bölüm" /><br />
+      <sub><b>Yeni bölüm</b> · sunucuları seç, seslerini önceden dinle</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/palet.png" alt="Komut paleti araması" /><br />
+      <sub><b>⌘K</b> · bütün belgelerde anlamsal arama</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/ilk-acilis.png" alt="İlk açılış" /><br />
+      <sub><b>İlk açılış</b> · dosyayı bırak ya da örnek notla dene</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/mobil.png" alt="Mobil görünüm" width="46%" /><br />
+      <sub><b>Mobil</b> · dar ekranda da aynı okuma düzeni</sub>
+    </td>
+  </tr>
+</table>
 
 ## Tasarım
 
@@ -135,6 +175,7 @@ HOST=127.0.0.1        # varsayılan: yalnızca bu bilgisayar
 ALLOWED_HOSTS=        # HOST=0.0.0.0 ile ağa açarken bu makinenin adresi (virgülle)
 ```
 
+> [!IMPORTANT]
 > **Güvenlik.** Derkenar'da kimlik doğrulaması yoktur; bu yüzden sunucu varsayılan olarak yalnızca `127.0.0.1` üzerinde dinler. Başka sitelerden gelen istekler (CSRF) ve yabancı `Host` başlıkları (DNS rebinding) reddedilir. `HOST=0.0.0.0` yazarsan ağdaki herkes notlarını okuyabilir ve API kotanı kullanabilir.
 
 Geliştirme sunucusunu başlat:
@@ -152,7 +193,8 @@ Arayüz [http://localhost:5173](http://localhost:5173) adresinde açılır; API 
 3. **Kenara sor.** Sağdaki alana yaz ya da bir pasajı seçip **Açıkla**, **Sor** veya **Not düş** de. Atıf harflerinin üzerine gelince kaynak paragraf işaretlenir.
 4. **Dinle.** Üst çubuktaki **Dinle** menüsünden yeni bölüm oluştur. Oynatıcıdaki kapağa basınca dinleme odası açılır.
 
-**Klavye kısayolları**
+<details>
+<summary><b>Klavye kısayolları</b></summary>
 
 | Kısayol | İşlev |
 |---|---|
@@ -164,7 +206,12 @@ Arayüz [http://localhost:5173](http://localhost:5173) adresinde açılır; API 
 | <kbd>←</kbd> <kbd>→</kbd> | 5 saniye geri, ileri (dalga formu odaktayken) |
 | <kbd>Esc</kbd> | Odayı küçült, pencereyi kapat |
 
+</details>
+
 ## Proje yapısı
+
+<details>
+<summary>Dizin ağacını göster</summary>
 
 ```
 derkenar/
@@ -187,7 +234,12 @@ derkenar/
 └── docs/                 # README görselleri
 ```
 
+</details>
+
 ## API
+
+<details>
+<summary>Uç noktaları göster</summary>
 
 | Yöntem | Yol | Açıklama |
 |---|---|---|
@@ -209,6 +261,8 @@ derkenar/
 
 Eski tek parça uç noktalar (`POST /api/documents`, `POST /api/qa`, `POST /api/documents/:id/audio`) da çalışmaya devam eder.
 
+</details>
+
 ## Geliştirme
 
 ```bash
@@ -223,3 +277,5 @@ Arayüz bileşenleri Radix ve cmdk üzerine kuruludur; ikonlar Phosphor'dandır.
 ## Lisans
 
 [MIT](LICENSE) © 2026 Görkem İnanç Özdemir
+
+<p align="center"><sub>¶ kenara düşülen not</sub></p>
