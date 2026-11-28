@@ -8,6 +8,7 @@ import {
   type AudioLength,
   type AudioMode,
   type ChatModel,
+  type EpisodeEvent,
   type VoiceId,
 } from '../../shared/types.js';
 import type { AppDatabase } from '../db.js';
@@ -72,6 +73,7 @@ export class AudioService {
     primaryVoice: VoiceId;
     secondaryVoice?: VoiceId;
     speed?: number;
+    onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
     const doc = this.db.getDocument(params.documentId);
     if (!doc) {
@@ -90,6 +92,7 @@ export class AudioService {
         chatModel: params.chatModel,
         voice: params.primaryVoice,
         speed,
+        onEvent: params.onEvent,
       });
     }
 
@@ -109,6 +112,7 @@ export class AudioService {
       primaryVoice: params.primaryVoice,
       secondaryVoice: secondVoice,
       speed,
+      onEvent: params.onEvent,
     });
   }
 
@@ -120,7 +124,9 @@ export class AudioService {
     chatModel: ChatModel;
     voice: VoiceId;
     speed: number;
+    onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
+    params.onEvent?.({ type: 'stage', stage: 'script' });
     const targetWords = params.length === 'short' ? '150-220 kelime (3-4 paragraf)' : '340-480 kelime (5-7 paragraf)';
     const speakerName = voiceLabel(params.voice);
 
@@ -161,9 +167,15 @@ export class AudioService {
     if (textSegments.length === 0) {
       throw new Error('Seslendirilecek özet metni üretilemedi.');
     }
+    params.onEvent?.({
+      type: 'script',
+      title,
+      lines: textSegments.map((text) => ({ speaker: speakerName, voice: params.voice, text })),
+    });
 
     const rawSegments: RawSpeechSegment[] = [];
-    for (const seg of textSegments) {
+    for (const [i, seg] of textSegments.entries()) {
+      params.onEvent?.({ type: 'stage', stage: 'voice', done: i, total: textSegments.length });
       const pcm = await this.evren.synthesizePcm({
         input: seg,
         voice: params.voice,
@@ -177,6 +189,7 @@ export class AudioService {
       });
     }
 
+    params.onEvent?.({ type: 'stage', stage: 'mix' });
     const built = buildWavFromSegments(rawSegments, 450);
     const audioId = crypto.randomUUID();
     const audioFilename = `${audioId}.wav`;
@@ -204,7 +217,9 @@ export class AudioService {
     primaryVoice: VoiceId;
     secondaryVoice: VoiceId;
     speed: number;
+    onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
+    params.onEvent?.({ type: 'stage', stage: 'script' });
     const hostA = voiceLabel(params.primaryVoice);
     const hostB = voiceLabel(params.secondaryVoice);
     const turnCount = params.length === 'short' ? '8 ile 10 replik' : '14 ile 18 replik';
@@ -278,25 +293,26 @@ Kurallar:
     if (turns.length === 0) {
       throw new Error('Podcast diyaloğu üretilemedi.');
     }
+    params.onEvent?.({ type: 'script', title, lines: turns });
 
+    const work = turns.flatMap((turn) => splitTextForTts(turn.text, 3600).map((piece) => ({ turn, piece })));
     const rawSegments: RawSpeechSegment[] = [];
-    for (const turn of turns) {
-      const pieces = splitTextForTts(turn.text, 3600);
-      for (const piece of pieces) {
-        const pcm = await this.evren.synthesizePcm({
-          input: piece,
-          voice: turn.voice,
-          speed: params.speed,
-        });
-        rawSegments.push({
-          speaker: turn.speaker,
-          voice: turn.voice,
-          text: piece,
-          pcm,
-        });
-      }
+    for (const [i, { turn, piece }] of work.entries()) {
+      params.onEvent?.({ type: 'stage', stage: 'voice', done: i, total: work.length });
+      const pcm = await this.evren.synthesizePcm({
+        input: piece,
+        voice: turn.voice,
+        speed: params.speed,
+      });
+      rawSegments.push({
+        speaker: turn.speaker,
+        voice: turn.voice,
+        text: piece,
+        pcm,
+      });
     }
 
+    params.onEvent?.({ type: 'stage', stage: 'mix' });
     const built = buildWavFromSegments(rawSegments, 350);
     const audioId = crypto.randomUUID();
     const audioFilename = `${audioId}.wav`;

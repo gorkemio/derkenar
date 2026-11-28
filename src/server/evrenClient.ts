@@ -35,7 +35,11 @@ export interface EvrenGateway {
     mimeType: string;
     layout?: boolean;
   }): Promise<OcrResult>;
-  createEmbeddings(inputs: readonly string[], dimensions?: number): Promise<number[][]>;
+  createEmbeddings(
+    inputs: readonly string[],
+    dimensions?: number,
+    onBatch?: (done: number, total: number) => void,
+  ): Promise<number[][]>;
   rerank(query: string, documents: readonly string[]): Promise<RerankItem[]>;
   chatCompletion(params: {
     model: ChatModel;
@@ -50,6 +54,15 @@ export interface EvrenGateway {
     voice: VoiceId;
     speed?: number;
   }): Promise<Buffer>;
+  /** Akışlı yanıt. Tanımlı değilse çağıranlar `chatCompletion`a düşer. */
+  chatCompletionStream?(params: {
+    model: ChatModel;
+    messages: ChatMessage[];
+    maxTokens?: number;
+    thinking?: boolean;
+    temperature?: number;
+    signal?: AbortSignal;
+  }): AsyncIterable<string>;
 }
 
 export class EvrenApiError extends Error {
@@ -295,7 +308,11 @@ export class EvrenClient implements EvrenGateway {
     return { text: fullText, pages };
   }
 
-  async createEmbeddings(inputs: readonly string[], dimensions = 1024): Promise<number[][]> {
+  async createEmbeddings(
+    inputs: readonly string[],
+    dimensions = 1024,
+    onBatch?: (done: number, total: number) => void,
+  ): Promise<number[][]> {
     if (inputs.length === 0) return [];
     const results: number[][] = [];
     const batchSize = 32;
@@ -318,6 +335,7 @@ export class EvrenClient implements EvrenGateway {
       for (const item of sorted) {
         results.push(item.embedding);
       }
+      onBatch?.(Math.min(i + batchSize, inputs.length), inputs.length);
     }
 
     return results;
@@ -392,6 +410,76 @@ export class EvrenClient implements EvrenGateway {
       });
     }
     return content.trim();
+  }
+
+  /**
+   * Akışlı sohbet yanıtı: OpenAI uyumlu SSE (`data: {choices:[{delta:{content}}]}` … `data: [DONE]`).
+   * Yalnızca yanıt metni parçalarını verir; düşünme (reasoning) parçaları atlanır.
+   */
+  async *chatCompletionStream(params: {
+    model: ChatModel;
+    messages: ChatMessage[];
+    maxTokens?: number;
+    thinking?: boolean;
+    temperature?: number;
+    signal?: AbortSignal;
+  }): AsyncIterable<string> {
+    const thinking = params.thinking ?? false;
+    const payload: Record<string, unknown> = {
+      model: params.model,
+      messages: params.messages,
+      max_tokens: params.maxTokens ?? (thinking ? 4096 : 2048),
+      thinking,
+      stream: true,
+    };
+    if (typeof params.temperature === 'number') payload.temperature = params.temperature;
+
+    const res = await this.requestWithRetry('/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(payload),
+      signal: params.signal,
+    });
+    if (!res.body) return;
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let produced = false;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') return;
+          try {
+            const json = JSON.parse(data) as { choices?: Array<{ delta?: { content?: string | null } }> };
+            const piece = json.choices?.[0]?.delta?.content;
+            if (piece) {
+              produced = true;
+              yield piece;
+            }
+          } catch {
+            // Bozuk satırı atla
+          }
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    if (!produced) {
+      throw new EvrenApiError({
+        status: 502,
+        code: 'empty_completion',
+        message: 'Model boş yanıt döndürdü. Biraz sonra yeniden dene.',
+      });
+    }
   }
 
   async synthesizePcm(params: {

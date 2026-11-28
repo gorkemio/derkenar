@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
-import type { DocumentDetail, DocumentPage, OcrModel } from '../../shared/types.js';
+import type { DocumentDetail, DocumentPage, ImportEvent, OcrModel } from '../../shared/types.js';
 import type { AppDatabase } from '../db.js';
 import type { EvrenGateway } from '../evrenClient.js';
 import { chunkPages, extractSvgDiagrams } from '../textProcessing.js';
@@ -30,7 +30,9 @@ export class DocumentService {
     mimeType: string;
     title?: string;
     ocrModel?: OcrModel;
+    onEvent?: (e: ImportEvent) => void;
   }): Promise<DocumentDetail> {
+    const emit = params.onEvent ?? (() => {});
     if (params.fileBuffer.byteLength === 0) {
       throw new DocumentValidationError('Yüklenen dosya boş.');
     }
@@ -66,6 +68,7 @@ export class DocumentService {
       pages = [{ page: 1, text }];
       usedModel = 'direct-text';
     } else {
+      emit({ type: 'stage', stage: 'ocr', detail: ocrModel });
       const ocrRes = await this.evren.ocrFile({
         model: ocrModel,
         fileBuffer: params.fileBuffer,
@@ -78,6 +81,7 @@ export class DocumentService {
     }
 
     const extracted = extractSvgDiagrams(pages);
+    emit({ type: 'stage', stage: 'diagrams', done: extracted.diagrams.length, total: extracted.pages.length });
     if (!extracted.fullText.trim()) {
       throw new DocumentValidationError('Belgeden metin çıkarılamadı.');
     }
@@ -87,10 +91,13 @@ export class DocumentService {
       throw new DocumentValidationError('Belgeden indekslenebilir metin parçası oluşturulamadı.');
     }
 
+    emit({ type: 'stage', stage: 'embed', done: 0, total: chunks.length });
     const embeddings = await this.evren.createEmbeddings(
       chunks.map((c) => c.content),
       1024,
+      (done, total) => emit({ type: 'stage', stage: 'embed', done, total }),
     );
+    emit({ type: 'stage', stage: 'save' });
 
     const docId = crypto.randomUUID();
     const cleanTitle =

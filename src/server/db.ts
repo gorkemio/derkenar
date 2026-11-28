@@ -9,7 +9,11 @@ import type {
   DocumentDetail,
   DocumentPage,
   DocumentSummary,
+  Note,
+  NoteAnchor,
+  NoteKind,
   PodcastLine,
+  SearchHit,
   VoiceId,
 } from '../shared/types.js';
 import { bufferToFloat32, float32ToBuffer } from './vectorMath.js';
@@ -124,6 +128,21 @@ export class AppDatabase {
         created_at TEXT NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS notes (
+        id TEXT PRIMARY KEY,
+        document_id TEXT REFERENCES documents(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL,
+        question TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        model TEXT,
+        quote TEXT,
+        anchor_json TEXT,
+        citations_json TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_notes_doc ON notes(document_id, created_at);
       CREATE INDEX IF NOT EXISTS idx_chunks_doc ON chunks(document_id);
       CREATE INDEX IF NOT EXISTS idx_diagrams_doc ON diagrams(document_id);
       CREATE INDEX IF NOT EXISTS idx_audio_doc ON audio_artifacts(document_id);
@@ -196,7 +215,8 @@ export class AppDatabase {
            d.id, d.title, d.filename, d.mime_type, d.ocr_model, d.page_count, d.created_at,
            (SELECT COUNT(*) FROM chunks c WHERE c.document_id = d.id) AS chunk_count,
            (SELECT COUNT(*) FROM diagrams g WHERE g.document_id = d.id) AS diagram_count,
-           (SELECT COUNT(*) FROM audio_artifacts a WHERE a.document_id = d.id) AS audio_count
+           (SELECT COUNT(*) FROM audio_artifacts a WHERE a.document_id = d.id) AS audio_count,
+           (SELECT COUNT(*) FROM notes n WHERE n.document_id = d.id) AS note_count
          FROM documents d
          ORDER BY d.created_at DESC`,
       )
@@ -212,6 +232,7 @@ export class AppDatabase {
       chunkCount: Number(r.chunk_count),
       diagramCount: Number(r.diagram_count),
       audioCount: Number(r.audio_count),
+      noteCount: Number(r.note_count),
       createdAt: String(r.created_at),
     }));
   }
@@ -223,7 +244,8 @@ export class AppDatabase {
            d.*,
            (SELECT COUNT(*) FROM chunks c WHERE c.document_id = d.id) AS chunk_count,
            (SELECT COUNT(*) FROM diagrams g WHERE g.document_id = d.id) AS diagram_count,
-           (SELECT COUNT(*) FROM audio_artifacts a WHERE a.document_id = d.id) AS audio_count
+           (SELECT COUNT(*) FROM audio_artifacts a WHERE a.document_id = d.id) AS audio_count,
+           (SELECT COUNT(*) FROM notes n WHERE n.document_id = d.id) AS note_count
          FROM documents d
          WHERE d.id = ?`,
       )
@@ -259,6 +281,7 @@ export class AppDatabase {
       chunkCount: Number(row.chunk_count),
       diagramCount: Number(row.diagram_count),
       audioCount: Number(row.audio_count),
+      noteCount: Number(row.note_count),
       createdAt: String(row.created_at),
       rawText: String(row.raw_text),
       pages: JSON.parse(String(row.pages_json)) as DocumentPage[],
@@ -383,4 +406,86 @@ export class AppDatabase {
     }
     return false;
   }
+
+  /* ---------------- Kenar notları ---------------- */
+
+  createNote(record: {
+    id: string;
+    documentId: string | null;
+    kind: NoteKind;
+    question?: string;
+    body?: string;
+    model?: ChatModel | null;
+    quote?: string | null;
+    anchor?: NoteAnchor | null;
+    citations?: SearchHit[];
+  }): Note {
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO notes (id, document_id, kind, question, body, model, quote, anchor_json, citations_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        record.id,
+        record.documentId,
+        record.kind,
+        record.question ?? '',
+        record.body ?? '',
+        record.model ?? null,
+        record.quote ?? null,
+        record.anchor ? JSON.stringify(record.anchor) : null,
+        JSON.stringify(record.citations ?? []),
+        now,
+        now,
+      );
+    return this.getNote(record.id)!;
+  }
+
+  getNote(id: string): Note | null {
+    const row = this.db.prepare('SELECT * FROM notes WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+    return row ? rowToNote(row) : null;
+  }
+
+  /** Belgenin notları (eskiden yeniye). `documentId` null ise rafa sorulan sorular. */
+  listNotes(documentId: string | null): Note[] {
+    const rows = (
+      documentId === null
+        ? this.db.prepare('SELECT * FROM notes WHERE document_id IS NULL ORDER BY created_at ASC').all()
+        : this.db.prepare('SELECT * FROM notes WHERE document_id = ? ORDER BY created_at ASC').all(documentId)
+    ) as Array<Record<string, unknown>>;
+    return rows.map(rowToNote);
+  }
+
+  updateNote(id: string, patch: { body?: string }): Note | null {
+    if (typeof patch.body === 'string') {
+      this.db.prepare('UPDATE notes SET body = ?, updated_at = ? WHERE id = ?').run(patch.body, new Date().toISOString(), id);
+    }
+    return this.getNote(id);
+  }
+
+  deleteNote(id: string): boolean {
+    return this.db.prepare('DELETE FROM notes WHERE id = ?').run(id).changes > 0;
+  }
+
+  countNotes(documentId: string): number {
+    const row = this.db.prepare('SELECT COUNT(*) AS n FROM notes WHERE document_id = ?').get(documentId) as { n: number };
+    return Number(row.n);
+  }
+}
+
+function rowToNote(r: Record<string, unknown>): Note {
+  return {
+    id: String(r.id),
+    documentId: r.document_id === null || r.document_id === undefined ? null : String(r.document_id),
+    kind: String(r.kind) as NoteKind,
+    question: String(r.question ?? ''),
+    body: String(r.body ?? ''),
+    model: r.model ? (String(r.model) as ChatModel) : null,
+    quote: r.quote ? String(r.quote) : null,
+    anchor: r.anchor_json ? (JSON.parse(String(r.anchor_json)) as NoteAnchor) : null,
+    citations: JSON.parse(String(r.citations_json ?? '[]')) as SearchHit[],
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  };
 }

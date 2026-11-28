@@ -1,14 +1,17 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
+import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
 import { z } from 'zod';
 import { tr } from 'zod/locales';
-import type { ApiStatus, OcrModel } from '../shared/types.js';
+import { VOICE_OPTIONS, type ApiStatus, type OcrModel, type VoiceId } from '../shared/types.js';
 import type { AppDatabase } from './db.js';
 import { EvrenApiError, type EvrenGateway } from './evrenClient.js';
 import { AudioService } from './services/audioService.js';
 import { DocumentService, DocumentValidationError } from './services/documentService.js';
 import { SearchService } from './services/searchService.js';
+import { buildWavFromSegments } from './wavBuilder.js';
 
 // Zod's own validation messages in Turkish (custom messages on schemas still take precedence).
 z.config(tr());
@@ -33,6 +36,53 @@ const AudioGenerateSchema = z.object({
   secondaryVoice: z.enum(['deniz', 'ece', 'emre', 'kaan']).optional(),
   speed: z.number().min(0.75).max(1.5).optional(),
 });
+
+const AskSchema = z
+  .object({
+    query: z.string().max(4000).default(''),
+    kind: z.enum(['answer', 'explain']).default('answer'),
+    documentId: z.string().optional(),
+    model: z.enum(['gemma-4-31b', 'glm-5.3']).optional(),
+    quote: z.string().max(4000).optional(),
+    anchor: z.object({ page: z.number().int().min(1), block: z.number().int().min(0) }).optional(),
+  })
+  .refine((v) => v.query.trim().length > 0 || (v.kind === 'explain' && (v.quote ?? '').trim().length > 0), {
+    message: 'Soru boş olamaz.',
+  });
+
+const NoteCreateSchema = z.object({
+  body: z.string().min(1, 'Not boş olamaz.').max(8000),
+  quote: z.string().max(4000).optional(),
+  anchor: z.object({ page: z.number().int().min(1), block: z.number().int().min(0) }).optional(),
+});
+
+const NotePatchSchema = z.object({
+  body: z.string().min(1, 'Not boş olamaz.').max(8000),
+});
+
+const VOICE_SAMPLE_TEXT: Record<VoiceId, string> = {
+  deniz: 'Merhaba, ben Deniz. Notlarındaki en önemli fikirleri senin için sakin ve akıcı bir dille anlatırım.',
+  ece: 'Selam, ben Ece! Konuyu canlı ve net tutarım; uzun bir ders bile kısa bir sohbet gibi geçer.',
+  emre: 'Merhaba, ben Emre. Kavramları adım adım açar, örneklerle pekiştiririm.',
+  kaan: 'Merhaba, ben Kaan. Derin ve sakin bir tonla, konunun özüne inerim.',
+};
+
+/** Hata nesnesini akış olayına çevirir (istemci aynı hata metinlerini görür). */
+function errorEvent(err: unknown): { type: 'error'; code: string; message: string; requiredTermsVersion?: number } {
+  if (err instanceof EvrenApiError) {
+    return { type: 'error', code: err.code, message: err.message, requiredTermsVersion: err.requiredTermsVersion };
+  }
+  if (err instanceof DocumentValidationError) return { type: 'error', code: 'validation_error', message: err.message };
+  if (err instanceof z.ZodError) return { type: 'error', code: 'validation_error', message: err.issues.map((i) => i.message).join(' ') };
+  if (err instanceof Error && err.name === 'AbortError') return { type: 'error', code: 'aborted', message: 'İstek durduruldu.' };
+  console.error('[Derkenar API Error]', err);
+  return { type: 'error', code: 'internal_error', message: err instanceof Error ? err.message : 'Beklenmeyen bir sunucu hatası oluştu.' };
+}
+
+async function send(stream: SSEStreamingApi, e: { type: string; [key: string]: unknown }) {
+  if (stream.aborted || stream.closed) return;
+  await stream.writeSSE({ event: e.type, data: JSON.stringify(e) });
+}
 
 const TermsAcceptSchema = z.object({
   version: z.number().int().positive(),
@@ -205,6 +255,158 @@ export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono 
       return c.json({ error: { code: 'not_found', message: 'Ses kaydı bulunamadı.' } }, 404);
     }
     return c.json({ ok: true });
+  });
+
+
+  /* ---------------- Akışlar (SSE) ---------------- */
+
+  app.post('/api/qa/stream', async (c) => {
+    const body = AskSchema.parse(await c.req.json());
+    if (body.documentId && !db.getDocument(body.documentId)) {
+      return c.json({ error: { code: 'not_found', message: 'Belge bulunamadı.' } }, 404);
+    }
+    return streamSSE(c, async (stream) => {
+      const ac = new AbortController();
+      stream.onAbort(() => ac.abort());
+      try {
+        await searchService.ask({
+          query: body.query,
+          kind: body.kind,
+          documentId: body.documentId,
+          model: body.model,
+          quote: body.quote,
+          anchor: body.anchor,
+          signal: ac.signal,
+          onEvent: (e) => send(stream, e),
+        });
+      } catch (err) {
+        if (!ac.signal.aborted) await send(stream, errorEvent(err));
+      }
+    });
+  });
+
+  app.post('/api/documents/stream', async (c) => {
+    const formData = await c.req.formData();
+    const file = formData.get('file');
+    if (!(file instanceof File)) {
+      throw new DocumentValidationError('Bir dosya seç.');
+    }
+    const titleField = formData.get('title');
+    const ocrModel: OcrModel = formData.get('ocrModel') === 'deepseek-ocr-2' ? 'deepseek-ocr-2' : 'dots-ocr';
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    return streamSSE(c, async (stream) => {
+      try {
+        await send(stream, { type: 'stage', stage: 'upload' } as const);
+        const document = await documentService.ingestDocument({
+          fileBuffer,
+          filename: file.name || 'belge',
+          mimeType: file.type || 'application/octet-stream',
+          title: typeof titleField === 'string' ? titleField : undefined,
+          ocrModel,
+          onEvent: (e) => void send(stream, e),
+        });
+        await send(stream, { type: 'done', document });
+      } catch (err) {
+        await send(stream, errorEvent(err));
+      }
+    });
+  });
+
+  app.post('/api/documents/:id/audio/stream', async (c) => {
+    const id = c.req.param('id');
+    if (!db.getDocument(id)) {
+      return c.json({ error: { code: 'not_found', message: 'Belge bulunamadı.' } }, 404);
+    }
+    const body = AudioGenerateSchema.parse(await c.req.json());
+    return streamSSE(c, async (stream) => {
+      try {
+        const audio = await audioService.generateAudio({
+          documentId: id,
+          ...body,
+          onEvent: (e) => void send(stream, e),
+        });
+        await send(stream, { type: 'done', audio });
+      } catch (err) {
+        await send(stream, errorEvent(err));
+      }
+    });
+  });
+
+  /* ---------------- Kenar notları ---------------- */
+
+  app.get('/api/documents/:id/notes', (c) => {
+    const id = c.req.param('id');
+    if (!db.getDocument(id)) {
+      return c.json({ error: { code: 'not_found', message: 'Belge bulunamadı.' } }, 404);
+    }
+    return c.json({ notes: db.listNotes(id) });
+  });
+
+  app.post('/api/documents/:id/notes', async (c) => {
+    const id = c.req.param('id');
+    if (!db.getDocument(id)) {
+      return c.json({ error: { code: 'not_found', message: 'Belge bulunamadı.' } }, 404);
+    }
+    const body = NoteCreateSchema.parse(await c.req.json());
+    const note = db.createNote({
+      id: crypto.randomUUID(),
+      documentId: id,
+      kind: 'note',
+      body: body.body.trim(),
+      quote: body.quote?.trim() || null,
+      anchor: body.anchor ?? null,
+    });
+    return c.json({ note }, 201);
+  });
+
+  /** Rafa (bütün belgelere) sorulan sorular */
+  app.get('/api/notes', (c) => c.json({ notes: db.listNotes(null) }));
+
+  app.patch('/api/notes/:id', async (c) => {
+    const body = NotePatchSchema.parse(await c.req.json());
+    const note = db.updateNote(c.req.param('id'), { body: body.body.trim() });
+    if (!note) return c.json({ error: { code: 'not_found', message: 'Not bulunamadı.' } }, 404);
+    return c.json({ note });
+  });
+
+  app.delete('/api/notes/:id', (c) => {
+    if (!db.deleteNote(c.req.param('id'))) {
+      return c.json({ error: { code: 'not_found', message: 'Not bulunamadı.' } }, 404);
+    }
+    return c.json({ ok: true });
+  });
+
+  /* ---------------- Ses örnekleri ---------------- */
+
+  const samplePromises = new Map<VoiceId, Promise<Buffer>>();
+  app.get('/api/voices/:voice/sample', async (c) => {
+    const voice = c.req.param('voice') as VoiceId;
+    if (!VOICE_OPTIONS.some((v) => v.id === voice)) {
+      return c.json({ error: { code: 'not_found', message: 'Ses bulunamadı.' } }, 404);
+    }
+    const dir = path.join(db.audioDir, 'samples');
+    const file = path.join(dir, `${voice}.wav`);
+    let wav: Buffer;
+    if (fs.existsSync(file)) {
+      wav = fs.readFileSync(file);
+    } else {
+      let pending = samplePromises.get(voice);
+      if (!pending) {
+        pending = (async () => {
+          const pcm = await evren.synthesizePcm({ input: VOICE_SAMPLE_TEXT[voice], voice });
+          const built = buildWavFromSegments([{ speaker: voice, voice, text: VOICE_SAMPLE_TEXT[voice], pcm }], 0);
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(file, built.wavBuffer);
+          return built.wavBuffer;
+        })();
+        samplePromises.set(voice, pending);
+        pending.catch(() => samplePromises.delete(voice));
+      }
+      wav = await pending;
+    }
+    return new Response(new Uint8Array(wav), {
+      headers: { 'Content-Type': 'audio/wav', 'Content-Length': String(wav.length), 'Cache-Control': 'private, max-age=86400' },
+    });
   });
 
   app.get('/media/audio/:filename', (c) => {

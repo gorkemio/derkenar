@@ -37,6 +37,7 @@ export interface DocumentSummary {
   chunkCount: number;
   diagramCount: number;
   audioCount: number;
+  noteCount: number;
   createdAt: string;
 }
 
@@ -54,6 +55,8 @@ export interface SearchHit {
   content: string;
   vectorScore: number;
   rerankScore: number;
+  /** Parçanın sayfada denk geldiği blokların sırası (okuyucudaki paragraflar). */
+  blocks?: number[];
 }
 
 export interface QaResponse {
@@ -111,3 +114,55 @@ export const VOICE_OPTIONS: ReadonlyArray<{
   { id: 'emre', label: 'Emre', gender: 'Erkek', note: 'Dengeli ve açıklayıcı' },
   { id: 'kaan', label: 'Kaan', gender: 'Erkek', note: 'Derin ve sakin ton' },
 ];
+
+/* ---------------- Kenar notları ---------------- */
+
+/** answer: belgeye sorulan soru · explain: seçili pasajın açıklaması · note: kişisel not */
+export type NoteKind = 'answer' | 'explain' | 'note';
+
+/** Notun sayfadaki yeri: sayfa numarası ve sayfa içindeki blok sırası. */
+export interface NoteAnchor {
+  page: number;
+  block: number;
+}
+
+export interface Note {
+  id: string;
+  /** null: bütün rafa sorulan soru */
+  documentId: string | null;
+  kind: NoteKind;
+  question: string;
+  body: string;
+  model: ChatModel | null;
+  quote: string | null;
+  anchor: NoteAnchor | null;
+  citations: SearchHit[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ---------------- Akış olayları (SSE) ---------------- */
+
+export type AskStage = 'search' | 'rerank' | 'write';
+
+export type AskEvent =
+  | { type: 'stage'; stage: AskStage }
+  | { type: 'sources'; citations: SearchHit[] }
+  | { type: 'delta'; text: string }
+  | { type: 'done'; note: Note }
+  | { type: 'error'; code: string; message: string; requiredTermsVersion?: number };
+
+export type ImportStage = 'upload' | 'ocr' | 'diagrams' | 'embed' | 'save';
+
+export type ImportEvent =
+  | { type: 'stage'; stage: ImportStage; done?: number; total?: number; detail?: string }
+  | { type: 'done'; document: DocumentDetail }
+  | { type: 'error'; code: string; message: string; requiredTermsVersion?: number };
+
+export type EpisodeStage = 'script' | 'voice' | 'mix';
+
+export type EpisodeEvent =
+  | { type: 'stage'; stage: EpisodeStage; done?: number; total?: number }
+  | { type: 'script'; title: string; lines: Array<{ speaker: string; voice: VoiceId; text: string }> }
+  | { type: 'done'; audio: AudioArtifact }
+  | { type: 'error'; code: string; message: string; requiredTermsVersion?: number };
