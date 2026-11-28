@@ -12,7 +12,8 @@
 
 <p align="center">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-18181b?style=flat-square&logo=react&logoColor=61dafb" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-18181b?style=flat-square&logo=typescript&logoColor=3178c6" />
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7.0-18181b?style=flat-square&logo=typescript&logoColor=3178c6" />
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-18181b?style=flat-square&logo=vite&logoColor=9135ff" />
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-18181b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" />
   <img alt="Hono" src="https://img.shields.io/badge/Hono-4-18181b?style=flat-square&logo=hono&logoColor=ff5b11" />
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A522.13-18181b?style=flat-square&logo=nodedotjs&logoColor=5fa04e" />

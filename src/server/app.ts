@@ -2,12 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { tr } from 'zod/locales';
 import type { ApiStatus, OcrModel } from '../shared/types.js';
 import type { AppDatabase } from './db.js';
 import { EvrenApiError, type EvrenGateway } from './evrenClient.js';
 import { AudioService } from './services/audioService.js';
 import { DocumentService, DocumentValidationError } from './services/documentService.js';
 import { SearchService } from './services/searchService.js';
+
+// Zod's own validation messages in Turkish (custom messages on schemas still take precedence).
+z.config(tr());
 
 const SearchSchema = z.object({
   query: z.string().min(1, 'Arama sorgusu boş olamaz.'),
