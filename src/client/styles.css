@@ -1,235 +1,159 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-/*
- * Derkenar — "Stüdyo Grafit"
- * Neutral graphite surfaces, one ultramarine signal colour, teal for the second voice.
- * Light/dark are resolved with light-dark() driven by color-scheme
- * (system preference, or the meta[name=color-scheme] override set by lib/theme.ts).
- */
-:root {
-  color-scheme: light dark;
-
-  /* light / dark palette */
-  --g-bg-l: oklch(0.985 0 0);
-  --g-bg-d: oklch(0.145 0.004 270);
-  --g-surface-l: oklch(1 0 0);
-  --g-surface-d: oklch(0.18 0.005 270);
-  --g-sidebar-l: oklch(0.967 0.002 270);
-  --g-sidebar-d: oklch(0.162 0.004 270);
-  --g-raised-l: oklch(0.955 0.003 270);
-  --g-raised-d: oklch(0.225 0.006 270);
-  --g-border-l: oklch(0.912 0.004 270);
-  --g-border-d: oklch(0.262 0.008 270);
-  --g-fg-l: oklch(0.205 0.006 270);
-  --g-fg-d: oklch(0.94 0.003 270);
-  --g-muted-fg-l: oklch(0.52 0.012 270);
-  --g-muted-fg-d: oklch(0.66 0.012 270);
-  --g-accent-l: oklch(0.55 0.225 266);
-  --g-accent-d: oklch(0.68 0.165 268);
-  --g-accent-fg-l: oklch(0.99 0 0);
-  --g-accent-fg-d: oklch(0.16 0.02 268);
-  --g-teal-l: oklch(0.6 0.12 182);
-  --g-teal-d: oklch(0.74 0.12 180);
-  --g-success-l: oklch(0.56 0.14 152);
-  --g-success-d: oklch(0.74 0.15 155);
-  --g-warn-l: oklch(0.62 0.15 65);
-  --g-warn-d: oklch(0.8 0.14 75);
-  --g-danger-l: oklch(0.56 0.2 25);
-  --g-danger-d: oklch(0.68 0.18 22);
-
-  --background: light-dark(var(--g-bg-l), var(--g-bg-d));
-  --foreground: light-dark(var(--g-fg-l), var(--g-fg-d));
-  --card: light-dark(var(--g-surface-l), var(--g-surface-d));
-  --card-foreground: var(--foreground);
-  --popover: light-dark(var(--g-surface-l), var(--g-raised-d));
-  --popover-foreground: var(--foreground);
-  --sidebar: light-dark(var(--g-sidebar-l), var(--g-sidebar-d));
-  --primary: light-dark(var(--g-accent-l), var(--g-accent-d));
-  --primary-foreground: light-dark(var(--g-accent-fg-l), var(--g-accent-fg-d));
-  --secondary: light-dark(var(--g-raised-l), var(--g-raised-d));
-  --secondary-foreground: var(--foreground);
-  --muted: light-dark(var(--g-raised-l), var(--g-raised-d));
-  --muted-foreground: light-dark(var(--g-muted-fg-l), var(--g-muted-fg-d));
-  --accent: light-dark(var(--g-accent-l), var(--g-accent-d));
-  --accent-foreground: light-dark(var(--g-accent-fg-l), var(--g-accent-fg-d));
-  --teal: light-dark(var(--g-teal-l), var(--g-teal-d));
-  --destructive: light-dark(var(--g-danger-l), var(--g-danger-d));
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: light-dark(var(--g-border-l), var(--g-border-d));
-  --input: light-dark(var(--g-border-l), var(--g-border-d));
-  --ring: light-dark(oklch(0.55 0.225 266 / 0.45), oklch(0.68 0.165 268 / 0.5));
-  --success: light-dark(var(--g-success-l), var(--g-success-d));
-  --warn: light-dark(var(--g-warn-l), var(--g-warn-d));
-
-  --radius: 0.625rem;
-  --font-sans: 'Geist Variable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
-}
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './design/tokens.css';
+@import './design/base.css';
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-teal: var(--teal);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-success: var(--success);
-  --color-warn: var(--warn);
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-float: var(--float);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-mark: var(--mark);
+  --color-mark-hover: var(--mark-hover);
+  --color-on-mark: var(--on-mark);
+  --color-mark-wash: var(--mark-wash);
+  --color-mark-wash-strong: var(--mark-wash-strong);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --color-ok: var(--ok);
+  --color-deniz: var(--deniz);
+  --color-ece: var(--ece);
+  --color-emre: var(--emre);
+  --color-kaan: var(--kaan);
+  --color-float-border: var(--float-border);
+  --color-label-paper: var(--label-paper);
+  --color-label-ink: var(--label-ink);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-read: var(--font-read);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-read);
 
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-read: var(--read-size);
+  --text-read--line-height: var(--read-leading);
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.4;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.25;
+  --text-h1: 2.125rem;
+  --text-h1--line-height: 1.08;
+  --text-display: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem);
+  --text-display--line-height: 0.98;
 
+  --radius-control: var(--r-control);
+  --radius-float: var(--r-float);
+  --radius-cover: var(--r-cover);
+
+  --shadow-float: 0 1px 2px var(--shadow-color-soft), 0 16px 40px -14px var(--shadow-color);
+  --shadow-cover: 0 1px 1px var(--shadow-color-soft), 0 10px 24px -12px var(--shadow-color);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+
+  /* --- Geçiş dönemi uyumluluğu: eski bileşenler yeniden yazılınca silinecek --- */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--raised);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--raised);
+  --color-popover-foreground: var(--ink);
+  --color-sidebar: var(--paper);
+  --color-primary: var(--mark);
+  --color-primary-foreground: var(--on-mark);
+  --color-secondary: var(--press);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--press);
+  --color-muted-foreground: var(--ink-3);
+  --color-accent: var(--mark);
+  --color-accent-foreground: var(--on-mark);
+  --color-teal: var(--emre);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: #fff;
+  --color-border: var(--rule);
+  --color-input: var(--rule);
+  --color-ring: var(--mark-wash-strong);
+  --color-success: var(--ok);
+  --color-warn: var(--kaan);
+  --font-mono: var(--font-ui);
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
-html {
-  accent-color: var(--accent);
-  font-family: var(--font-sans);
-  font-feature-settings: 'ss01', 'cv11';
-  -webkit-font-smoothing: antialiased;
-}
+/* --- Geçiş dönemi uyumluluğu (eski bileşenler) --- */
+@custom-variant dark (&:where(.dark, .dark *));
 
 * {
-  border-color: var(--border);
+  border-color: var(--rule);
 }
 
-::selection {
-  background: color-mix(in oklch, var(--accent) 22%, transparent);
-}
-
-/* Native <dialog> modals */
 dialog.studio-dialog {
   padding: 0;
   margin: auto;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--foreground) 4%, transparent),
-    0 24px 64px -16px rgb(0 0 0 / 0.35);
+  border: 1px solid var(--float-border);
+  border-radius: var(--r-float);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 16px 40px -14px var(--shadow-color);
 }
-
 dialog.studio-dialog[open] {
   display: flex;
   flex-direction: column;
-  animation: dialog-in 180ms var(--ease-out-quint);
 }
-
-dialog.studio-dialog:modal {
-  overscroll-behavior: contain;
-}
-
 dialog.studio-dialog::backdrop {
-  background: rgb(8 9 12 / 0.55);
-  backdrop-filter: blur(6px);
-  overscroll-behavior: contain;
+  background: rgb(8 7 6 / 0.55);
+  backdrop-filter: blur(4px);
 }
-
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.985);
-  }
-}
-
-/* Dot-grid canvases (dropzone, diagram stage, empty state) */
-.bg-dots {
-  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 13%, transparent) 1px, transparent 1px);
+.bg-dots,
+.bg-studio-dots {
+  background-image: radial-gradient(var(--rule-strong) 1px, transparent 1px);
   background-size: 16px 16px;
 }
-
-.bg-studio-dots {
-  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 13%, transparent) 1px, transparent 1px);
-  background-size: 14px 14px;
+.studio-scroll {
+  scrollbar-width: thin;
 }
-
-@keyframes dash-march {
-  to {
-    stroke-dashoffset: -22;
-  }
+.text-shimmer {
+  color: var(--ink-3);
 }
-
+.svg-diagram-stage svg {
+  max-width: 100%;
+  height: auto;
+}
 @keyframes rise-in {
   from {
     opacity: 0;
     transform: translateY(4px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
-
 @keyframes pop-in {
   from {
     opacity: 0;
     transform: scale(0.75);
   }
+}
+@keyframes dash-march {
   to {
-    opacity: 1;
-    transform: scale(1);
+    stroke-dashoffset: -22;
   }
 }
-
-@keyframes shimmer-text {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
-
-.text-shimmer {
-  color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    var(--muted-foreground) 0%,
-    var(--muted-foreground) 40%,
-    var(--foreground) 50%,
-    var(--muted-foreground) 60%,
-    var(--muted-foreground) 100%
-  );
-  background-size: 250% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: shimmer-text 1.8s linear infinite;
-}
-
 @keyframes eq-bar {
   0%,
   100% {
@@ -239,36 +163,7 @@ dialog.studio-dialog::backdrop {
     transform: scaleY(1);
   }
 }
-
 .eq-bar {
   transform-origin: bottom;
   animation: eq-bar 0.9s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .text-shimmer {
-    animation: none;
-    color: var(--muted-foreground);
-    background-image: none;
-  }
-  .eq-bar {
-    animation: none;
-  }
-}
-
-/* Subtle scrollbars */
-.studio-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 16%, transparent) transparent;
-}
-
-/* SVG diagrams */
-.svg-diagram-stage svg {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Sonner toasts follow the graphite surfaces */
-[data-sonner-toaster] [data-sonner-toast] {
-  font-family: var(--font-sans);
 }

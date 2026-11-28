@@ -1,0 +1,148 @@
+/* Derkenar temel stiller: zemin, yazı, odak, seçim, kaydırma çubukları, hareket */
+
+html {
+  font-family: var(--font-ui);
+  font-size: 100%;
+  font-optical-sizing: auto;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  accent-color: var(--mark);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+  font-size: 0.9375rem;
+  font-size-adjust: from-font;
+}
+
+/* Çok hafif kâğıt dokusu: tek bir döşenen SVG, karışım modu yok (kaydırmada maliyetsiz) */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--mark-wash-strong);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* İnce kaydırma çubukları */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+/* Rakamlar: süreler ve sayaçlar kaymasın */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Başlıklar dengeli kırılsın; uzun metin güzel kırılsın */
+.balance {
+  text-wrap: balance;
+}
+.pretty {
+  text-wrap: pretty;
+}
+
+/* Gösterim (display) yazısı */
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.028em;
+  line-height: 0.98;
+  font-weight: 640;
+  text-wrap: balance;
+}
+
+/* Okuma yüzeyi */
+.read {
+  font-family: var(--font-read);
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  font-optical-sizing: auto;
+  font-variant-ligatures: common-ligatures;
+  hanging-punctuation: first last;
+  overflow-wrap: break-word;
+}
+
+/* Paragraf yıkama (atıfa gidince) */
+@keyframes wash {
+  0% {
+    background-color: var(--mark-wash-strong);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Bekleme satırı: metin üzerinde ışık geçişi */
+@keyframes sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+.sheen {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--ink-3) 0%,
+    var(--ink-3) 38%,
+    var(--ink) 50%,
+    var(--ink-3) 62%,
+    var(--ink-3) 100%
+  );
+  background-size: 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: sheen 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen {
+    animation: none;
+    color: var(--ink-3);
+    background: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* SVG şemalar: OCR'den gelen diyagramlar kâğıt beyazı üzerinde okunur kalır */
+.figure-plate svg {
+  max-width: 100%;
+  height: auto;
+}

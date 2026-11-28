@@ -1,0 +1,105 @@
+/*
+ * Derkenar tasarım token'ları — "Gece ve Kâğıt"
+ *
+ * Tema, `color-scheme` ile belirlenir: koyu = Gece (varsayılan), açık = Kâğıt.
+ * Renkler `light-dark(Kâğıt, Gece)` olarak yazılır; bir alanı (ör. dinleme odası) her zaman
+ * Gece'de tutmak için o elemana `color-scheme: only dark` vermek yeterlidir.
+ * Token'lar @property ile <color> olarak KAYDEDİLMEZ; böylece alt ağaçlarda yeniden çözülürler.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  /* Yüzeyler */
+  --paper: light-dark(#f5f4ef, #0e0d0c);
+  --raised: light-dark(#fffefb, #1b1a18);
+  --sunken: light-dark(#ebe9e1, #151412);
+  --float: light-dark(rgb(255 254 251 / 0.94), rgb(30 28 26 / 0.74));
+
+  /* Mürekkep */
+  --ink: light-dark(#1a1915, #f0ece5);
+  --ink-2: light-dark(#4f4b43, #ada79c);
+  --ink-3: light-dark(#6e6a61, #8c877c);
+  --ink-4: light-dark(#a8a397, #57534c);
+
+  /* Çizgiler */
+  --rule: light-dark(#dcd8cc, rgb(255 255 255 / 0.09));
+  --rule-strong: light-dark(#c4bfb1, rgb(255 255 255 / 0.17));
+
+  /* Etkileşim */
+  --hover: light-dark(rgb(26 25 21 / 0.045), rgb(255 255 255 / 0.05));
+  --press: light-dark(rgb(26 25 21 / 0.085), rgb(255 255 255 / 0.09));
+
+  /* İşaret: tek vurgu rengi. Kâğıt'ta sürh (kırmızı mürekkep), Gece'de altın. */
+  --mark: light-dark(#c4391d, #e9a948);
+  --mark-hover: light-dark(#a92f16, #f2ba64);
+  --on-mark: light-dark(#fffaf3, #1c1404);
+  --mark-wash: light-dark(rgb(196 57 29 / 0.1), rgb(233 169 72 / 0.15));
+  --mark-wash-strong: light-dark(rgb(196 57 29 / 0.18), rgb(233 169 72 / 0.27));
+
+  /* Durumlar */
+  --danger: light-dark(#9e2414, #f08b74);
+  --danger-wash: light-dark(rgb(158 36 20 / 0.07), rgb(240 139 116 / 0.11));
+  --ok: light-dark(#3b6a37, #a3d08f);
+
+  /* Sesler: dört ebru pigmenti */
+  --deniz: light-dark(#27468f, #8ea8f2);
+  --ece: light-dark(#b0485f, #eea3b4);
+  --emre: light-dark(#2e7863, #7ccdb0);
+  --kaan: light-dark(#8f6418, #e6bb66);
+
+  /* Yüzen katman malzemesi */
+  --float-border: light-dark(rgb(26 25 21 / 0.09), rgb(255 255 255 / 0.1));
+  --shadow-color: light-dark(rgb(70 52 24 / 0.2), rgb(0 0 0 / 0.72));
+  --shadow-color-soft: light-dark(rgb(70 52 24 / 0.07), rgb(0 0 0 / 0.4));
+
+  /* Ebru kapaklarının etiket rengi (her iki temada kâğıt) */
+  --label-paper: #f3ecdc;
+  --label-ink: #1f1b14;
+
+  /* Yazı aileleri */
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-read: 'Literata Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+
+  /* Okuma boyutu (okuma ayarlarından değişir) */
+  --read-size: 1.0625rem;
+  --read-leading: 1.72;
+  --measure: 66ch;
+
+  /* Biçim */
+  --r-control: 6px;
+  --r-float: 10px;
+  --r-cover: 3px;
+
+  /* Hareket */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Okuma boyutu tercihleri */
+:root[data-okuma='kucuk'] {
+  --read-size: 1rem;
+}
+:root[data-okuma='buyuk'] {
+  --read-size: 1.1875rem;
+  --read-leading: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

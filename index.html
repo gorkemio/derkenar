@@ -2,23 +2,26 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
     <script>
       try {
-        var stored = localStorage.getItem('color-scheme');
-        var meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.content = stored || 'light dark';
-        var isDark =
-          stored === 'dark' ||
-          (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (isDark) document.documentElement.classList.add('dark');
+        var t = localStorage.getItem('derkenar:tema');
+        var m = document.querySelector('meta[name="color-scheme"]');
+        m.content = t === 'kagit' ? 'light' : t === 'sistem' ? 'light dark' : 'dark';
+        var o = localStorage.getItem('derkenar:okuma');
+        if (o === 'kucuk' || o === 'buyuk') document.documentElement.dataset.okuma = o;
+        var dark = m.content === 'dark' || (m.content !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
       } catch (e) {}
     </script>
+    <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)" />
     <title>Derkenar — Ders notlarını oku, sorgula, dinle</title>
+    <meta name="description" content="Ders notlarını okunabilir, sayfa atıflı sorgulanabilir ve dinlenebilir hâle getiren Türkçe not stüdyosu." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body class="bg-background text-foreground antialiased">
+  <body class="grain">
     <div id="root"></div>
     <script type="module" src="/src/client/main.tsx"></script>
   </body>
