@@ -2,6 +2,7 @@
   "name": "derkenar",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,magenta \"pnpm dev:server\" \"pnpm dev:client\"",

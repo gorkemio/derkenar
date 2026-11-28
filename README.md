@@ -16,6 +16,7 @@
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-18181b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" />
   <img alt="Hono" src="https://img.shields.io/badge/Hono-4-18181b?style=flat-square&logo=hono&logoColor=ff5b11" />
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A522.13-18181b?style=flat-square&logo=nodedotjs&logoColor=5fa04e" />
+  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/Lisans-MIT-18181b?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -36,6 +37,7 @@
 - [Proje yapısı](#proje-yapısı)
 - [API](#api)
 - [Geliştirme](#geliştirme)
+- [Lisans](#lisans)
 
 ## Neler yapabilir?
 
@@ -210,3 +212,7 @@ pnpm start    # Derlenmiş arayüzü ve API'yi tek süreçte sunar
 ```
 
 Arayüz bileşenleri [shadcn/ui](https://ui.shadcn.com) ve [21st.dev](https://21st.dev) topluluk bileşenleri temel alınarak projenin tasarım diline uyarlandı; kaynak atıf bileşeni [Kokonut UI](https://kokonutui.com) (MIT) üzerine kuruludur.
+
+## Lisans
+
+[MIT](LICENSE) © 2026 Görkem İnanç Özdemir
