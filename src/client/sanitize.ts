@@ -8,28 +8,21 @@ function loadDOMPurify(): Promise<typeof DOMPurifyType> {
 }
 
 /**
- * Safely renders an OCR-extracted SVG diagram into a host element.
- * Uses native Sanitizer API when available with an explicit SVG allowlist fallback to lazy-loaded DOMPurify.
+ * OCR'nin çıkardığı SVG şemasını güvenle bir kaba yerleştirir (DOMPurify, yalnızca SVG profili).
+ *
+ * Temizlenen düğümler doğrudan DOM parçası olarak alınır. Metni XML olarak yeniden ayrıştırmak,
+ * `xmlns` özniteliği olmayan SVG'leri ad alanı dışında bırakıp görünmez yapıyordu.
  */
 export async function safeRenderSvg(container: HTMLElement, rawSvg: string): Promise<void> {
   const DOMPurify = await loadDOMPurify();
-  const clean = DOMPurify.sanitize(rawSvg, {
+  const fragment = DOMPurify.sanitize(rawSvg, {
     USE_PROFILES: { svg: true, svgFilters: true },
     FORBID_TAGS: ['script', 'foreignObject'],
     ALLOW_ARIA_ATTR: false,
     ALLOW_DATA_ATTR: false,
     KEEP_CONTENT: false,
+    RETURN_DOM_FRAGMENT: true,
   });
-
-  if ('setHTML' in Element.prototype) {
-    // Parse with DOMPurify-cleaned SVG and verify via DOMParser so no raw script sinks occur
-    const parsed = new DOMParser().parseFromString(clean, 'image/svg+xml');
-    const svgEl = parsed.documentElement;
-    if (svgEl && svgEl.tagName.toLowerCase() === 'svg') {
-      container.replaceChildren(document.importNode(svgEl, true));
-      return;
-    }
-  }
-
-  container.innerHTML = clean;
+  if (!container.isConnected) return;
+  container.replaceChildren(fragment);
 }

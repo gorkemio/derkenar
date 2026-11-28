@@ -21,7 +21,8 @@ export function downloadSvg(diagram: DiagramItem) {
   a.href = url;
   a.download = `${diagram.title.toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç]+/gi, '-').replace(/^-|-$/g, '') || 'sekil'}.svg`;
   a.click();
-  URL.revokeObjectURL(url);
+  // Hemen iptal etmek bazı tarayıcılarda indirmeyi yarıda keser
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**

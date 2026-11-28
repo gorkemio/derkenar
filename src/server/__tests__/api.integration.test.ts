@@ -184,6 +184,30 @@ describe('Derkenar API integration', () => {
     const headerBytes = Buffer.from(await rangeRes.arrayBuffer());
     expect(headerBytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
     expect(headerBytes.subarray(8, 12).toString('ascii')).toBe('WAVE');
+
+    // 6. Suffix range ("bytes=-N") returns the LAST N bytes, not the first N
+    const fullRes = await app.request(audio.audioUrl);
+    const full = Buffer.from(await fullRes.arrayBuffer());
+    const suffixRes = await app.request(audio.audioUrl, { headers: { Range: 'bytes=-16' } });
+    expect(suffixRes.status).toBe(206);
+    expect(suffixRes.headers.get('content-range')).toBe(`bytes ${full.length - 16}-${full.length - 1}/${full.length}`);
+    expect(Buffer.from(await suffixRes.arrayBuffer()).equals(full.subarray(full.length - 16))).toBe(true);
+  });
+
+  it('infers the OCR MIME type from the extension when the browser sends a generic type', async () => {
+    const seen: string[] = [];
+    const gateway = createMockGateway();
+    const ocr = gateway.ocrFile.bind(gateway);
+    gateway.ocrFile = async (params) => {
+      seen.push(params.mimeType);
+      return ocr(params);
+    };
+    const app = createApp({ db, evren: gateway });
+    const form = new FormData();
+    form.append('file', new Blob([Buffer.from('%PDF-1.4 fake')], { type: 'application/octet-stream' }), 'ders.pdf');
+    const res = await app.request('/api/documents', { method: 'POST', body: form });
+    expect(res.status).toBe(201);
+    expect(seen).toEqual(['application/pdf']);
   });
 
   it('surfaces 403 terms_not_accepted cleanly and lets users accept terms', async () => {

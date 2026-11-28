@@ -43,7 +43,7 @@ interface DocState {
   stop: () => void;
   dismissPending: () => void;
   addPersonalNote: (p: { body: string; quote?: string; anchor?: NoteAnchor }) => Promise<boolean>;
-  editNote: (id: string, body: string) => Promise<void>;
+  editNote: (id: string, body: string) => Promise<boolean>;
   removeNote: (id: string) => Promise<void>;
   highlight: Highlight | null;
   setHighlight: (h: Highlight | null) => void;
@@ -139,8 +139,10 @@ export function DocProvider({
     try {
       const note = await api.updateNote(id, body);
       setNotes((ns) => ns.map((n) => (n.id === id ? note : n)));
+      return true;
     } catch (err) {
       toast.error(humanError(err));
+      return false;
     }
   }, []);
 

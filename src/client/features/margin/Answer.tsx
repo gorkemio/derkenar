@@ -20,7 +20,7 @@ function resolve(match: RegExpExecArray, citations: SearchHit[]): number[] {
       .filter((i) => i >= 0 && i < citations.length);
   }
   const n = Number.parseInt(match[2], 10);
-  if (/Kaynak/i.test(match[0])) return n - 1 < citations.length ? [n - 1] : [];
+  if (/Kaynak/i.test(match[0])) return n >= 1 && n - 1 < citations.length ? [n - 1] : [];
   const byPage = citations.findIndex((c) => c.pageNumber === n);
   return byPage >= 0 ? [byPage] : [];
 }

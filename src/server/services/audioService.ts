@@ -73,6 +73,7 @@ export class AudioService {
     primaryVoice: VoiceId;
     secondaryVoice?: VoiceId;
     speed?: number;
+    signal?: AbortSignal;
     onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
     const doc = this.db.getDocument(params.documentId);
@@ -92,6 +93,7 @@ export class AudioService {
         chatModel: params.chatModel,
         voice: params.primaryVoice,
         speed,
+        signal: params.signal,
         onEvent: params.onEvent,
       });
     }
@@ -112,6 +114,7 @@ export class AudioService {
       primaryVoice: params.primaryVoice,
       secondaryVoice: secondVoice,
       speed,
+      signal: params.signal,
       onEvent: params.onEvent,
     });
   }
@@ -124,6 +127,7 @@ export class AudioService {
     chatModel: ChatModel;
     voice: VoiceId;
     speed: number;
+    signal?: AbortSignal;
     onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
     params.onEvent?.({ type: 'stage', stage: 'script' });
@@ -149,6 +153,7 @@ export class AudioService {
       ],
     });
 
+    params.signal?.throwIfAborted();
     let title = `${params.docTitle} — Sesli Özet`;
     let textSegments: string[];
 
@@ -175,6 +180,7 @@ export class AudioService {
 
     const rawSegments: RawSpeechSegment[] = [];
     for (const [i, seg] of textSegments.entries()) {
+      params.signal?.throwIfAborted();
       params.onEvent?.({ type: 'stage', stage: 'voice', done: i, total: textSegments.length });
       const pcm = await this.evren.synthesizePcm({
         input: seg,
@@ -189,6 +195,7 @@ export class AudioService {
       });
     }
 
+    params.signal?.throwIfAborted();
     params.onEvent?.({ type: 'stage', stage: 'mix' });
     const built = buildWavFromSegments(rawSegments, 450);
     const audioId = crypto.randomUUID();
@@ -217,6 +224,7 @@ export class AudioService {
     primaryVoice: VoiceId;
     secondaryVoice: VoiceId;
     speed: number;
+    signal?: AbortSignal;
     onEvent?: (e: EpisodeEvent) => void;
   }): Promise<AudioArtifact> {
     params.onEvent?.({ type: 'stage', stage: 'script' });
@@ -248,6 +256,7 @@ Kurallar:
       ],
     });
 
+    params.signal?.throwIfAborted();
     let title = `${params.docTitle} — Mini Podcast`;
     let turns: Array<{ speaker: string; voice: VoiceId; text: string }>;
 
@@ -298,6 +307,7 @@ Kurallar:
     const work = turns.flatMap((turn) => splitTextForTts(turn.text, 3600).map((piece) => ({ turn, piece })));
     const rawSegments: RawSpeechSegment[] = [];
     for (const [i, { turn, piece }] of work.entries()) {
+      params.signal?.throwIfAborted();
       params.onEvent?.({ type: 'stage', stage: 'voice', done: i, total: work.length });
       const pcm = await this.evren.synthesizePcm({
         input: piece,
@@ -312,6 +322,7 @@ Kurallar:
       });
     }
 
+    params.signal?.throwIfAborted();
     params.onEvent?.({ type: 'stage', stage: 'mix' });
     const built = buildWavFromSegments(rawSegments, 350);
     const audioId = crypto.randomUUID();

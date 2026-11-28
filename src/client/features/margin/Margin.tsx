@@ -1,8 +1,8 @@
 import { ArrowUp, CaretDown, Copy, DotsThree, NotePencil, PencilSimple, Quotes, Trash, X } from '@phosphor-icons/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { toast } from 'sonner';
 import type { ChatModel, Note, SearchHit } from '../../../shared/types.js';
 import { navigate } from '@/app/router';
+import { copyText } from '@/lib/clipboard';
 import { citeLetter, relativeDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -131,8 +131,10 @@ function NoteView({ note, n }: { note: Note; n: number }) {
                 size="sm"
                 variant="secondary"
                 onClick={async () => {
-                  if (text.trim()) await editNote(note.id, text.trim());
-                  setEditing(false);
+                  const value = text.trim();
+                  if (!value) return;
+                  // Kaydedilemezse düzenleme açık kalsın; yazılan metin kaybolmasın
+                  if (await editNote(note.id, value)) setEditing(false);
                 }}
               >
                 Kaydet
@@ -161,8 +163,7 @@ function NoteView({ note, n }: { note: Note; n: number }) {
           <MenuContent align="end">
             <MenuItem
               onSelect={() => {
-                void navigator.clipboard?.writeText(plain(note.body));
-                toast('Kopyalandı');
+                void copyText(plain(note.body));
               }}
             >
               <Copy /> Kopyala

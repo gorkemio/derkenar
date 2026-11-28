@@ -84,6 +84,26 @@ async function send(stream: SSEStreamingApi, e: { type: string; [key: string]: u
   await stream.writeSSE({ event: e.type, data: JSON.stringify(e) });
 }
 
+const STATIC_MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
+};
+
 const TermsAcceptSchema = z.object({
   version: z.number().int().positive(),
 });
@@ -319,15 +339,19 @@ export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono 
     }
     const body = AudioGenerateSchema.parse(await c.req.json());
     return streamSSE(c, async (stream) => {
+      // İstemci vazgeçerse (bağlantıyı kapatırsa) üretim durur; yarım bölüm kaydedilmez.
+      const ac = new AbortController();
+      stream.onAbort(() => ac.abort());
       try {
         const audio = await audioService.generateAudio({
           documentId: id,
           ...body,
+          signal: ac.signal,
           onEvent: (e) => void send(stream, e),
         });
         await send(stream, { type: 'done', audio });
       } catch (err) {
-        await send(stream, errorEvent(err));
+        if (!ac.signal.aborted) await send(stream, errorEvent(err));
       }
     });
   });
@@ -424,10 +448,20 @@ export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono 
     const rangeHeader = c.req.header('range');
 
     if (rangeHeader) {
-      const match = rangeHeader.match(/bytes=(\d*)-(\d*)/);
-      if (match) {
-        const start = match[1] ? Number.parseInt(match[1], 10) : 0;
-        const end = match[2] ? Math.min(Number.parseInt(match[2], 10), total - 1) : total - 1;
+      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+      if (match && (match[1] || match[2])) {
+        let start: number;
+        let end: number;
+        if (!match[1]) {
+          // Sonek aralığı: "bytes=-500" son 500 bayt demektir
+          const suffix = Number.parseInt(match[2], 10);
+          start = Math.max(0, total - suffix);
+          end = total - 1;
+          if (suffix === 0) start = total;
+        } else {
+          start = Number.parseInt(match[1], 10);
+          end = match[2] ? Math.min(Number.parseInt(match[2], 10), total - 1) : total - 1;
+        }
         if (start >= total || end < start) {
           return new Response(null, {
             status: 416,
@@ -473,18 +507,8 @@ export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono 
     app.get('*', (c) => {
       const reqPath = c.req.path === '/' ? '/index.html' : c.req.path;
       const candidate = path.resolve(distClientDir, `.${reqPath}`);
-      if (candidate.startsWith(distClientDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-        const ext = path.extname(candidate).toLowerCase();
-        const mime =
-          ext === '.html'
-            ? 'text/html; charset=utf-8'
-            : ext === '.js'
-              ? 'application/javascript; charset=utf-8'
-              : ext === '.css'
-                ? 'text/css; charset=utf-8'
-                : ext === '.svg'
-                  ? 'image/svg+xml'
-                  : 'application/octet-stream';
+      if (candidate.startsWith(distClientDir + path.sep) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const mime = STATIC_MIME[path.extname(candidate).toLowerCase()] ?? 'application/octet-stream';
         return new Response(fs.readFileSync(candidate), {
           headers: { 'Content-Type': mime },
         });

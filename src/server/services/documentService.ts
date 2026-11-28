@@ -10,6 +10,20 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const TEXT_EXTENSIONS = new Set(['.txt', '.md', '.markdown']);
 const OCR_EXTENSIONS = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.webp']);
 
+const EXT_MIME: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
+
+/** Tarayıcı türü boş ya da genel ("application/octet-stream") gönderdiyse uzantıdan çıkarır. */
+function ocrMimeType(mimeType: string, ext: string): string {
+  if (mimeType && mimeType !== 'application/octet-stream') return mimeType;
+  return EXT_MIME[ext] ?? 'application/pdf';
+}
+
 export class DocumentValidationError extends Error {
   public readonly status = 400;
   constructor(message: string) {
@@ -73,7 +87,7 @@ export class DocumentService {
         model: ocrModel,
         fileBuffer: params.fileBuffer,
         filename: params.filename,
-        mimeType: params.mimeType || (ext === '.pdf' ? 'application/pdf' : 'image/png'),
+        mimeType: ocrMimeType(params.mimeType, ext),
         layout: true,
       });
       pages = ocrRes.pages;

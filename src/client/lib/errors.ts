@@ -27,7 +27,9 @@ export async function errorFromResponse(res: Response): Promise<ClientApiError> 
 export function humanError(err: unknown, fallback = 'Bir şeyler ters gitti. Yeniden dene.'): string {
   if (err instanceof ClientApiError) {
     if (err.code === 'terms_not_accepted') return 'Devam etmeden önce EVREN kullanım şartlarını onaylaman gerekiyor.';
-    if (err.code === 'not_configured' || err.code === 'missing_api_key') return 'EVREN API anahtarı tanımlı değil.';
+    if (err.code === 'api_key_missing' || err.code === 'not_configured' || err.code === 'missing_api_key') {
+      return 'EVREN API anahtarı tanımlı değil. Proje kökündeki .env dosyasına EVREN_API_KEY ekleyip sunucuyu yeniden başlat.';
+    }
     return err.message;
   }
   if (err instanceof TypeError) return 'Sunucuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.';

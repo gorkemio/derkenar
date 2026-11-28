@@ -9,6 +9,15 @@ export type Route =
   | { name: 'shelf' }
   | { name: 'doc'; id: string; page?: number; block?: number };
 
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    // Bozuk "%" dizisi: olduğu gibi kullan (belge bulunamadı ekranı görünür, uygulama çökmez)
+    return s;
+  }
+}
+
 function parse(hash: string): Route {
   const h = hash.replace(/^#/, '') || '/';
   const m = h.match(/^\/b\/([^/?]+)(?:\?(.*))?$/);
@@ -18,7 +27,7 @@ function parse(hash: string): Route {
     const block = Number(q.get('p'));
     return {
       name: 'doc',
-      id: decodeURIComponent(m[1]),
+      id: safeDecode(m[1]),
       page: Number.isFinite(page) && page > 0 ? page : undefined,
       block: q.has('p') && Number.isFinite(block) ? block : undefined,
     };
@@ -26,24 +35,13 @@ function parse(hash: string): Route {
   return { name: 'shelf' };
 }
 
-let current = typeof window === 'undefined' ? '' : window.location.hash;
-const subs = new Set<() => void>();
-
 function subscribe(cb: () => void) {
-  subs.add(cb);
-  const on = () => {
-    current = window.location.hash;
-    for (const s of subs) s();
-  };
-  window.addEventListener('hashchange', on);
-  return () => {
-    subs.delete(cb);
-    window.removeEventListener('hashchange', on);
-  };
+  window.addEventListener('hashchange', cb);
+  return () => window.removeEventListener('hashchange', cb);
 }
 
 export function useRoute(): Route {
-  const hash = useSyncExternalStore(subscribe, () => current, () => '');
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => '');
   return parse(hash);
 }
 
@@ -62,7 +60,6 @@ export function navigate(route: Route, opts: { replace?: boolean } = {}) {
   const href = hrefFor(route);
   if (opts.replace) {
     window.history.replaceState(null, '', href);
-    current = href;
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   } else {
     window.location.hash = href;

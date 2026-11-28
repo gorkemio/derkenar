@@ -157,7 +157,10 @@ export class EvrenClient implements EvrenGateway {
           Number.isFinite(retryAfterSec) && retryAfterSec > 0
             ? Math.min(retryAfterSec * 1000, 15_000)
             : 1000 * 2 ** attempt;
+        // Okunmayan gövde bağlantıyı açık tutar; yeniden denemeden önce bırak.
+        await res.body?.cancel().catch(() => {});
         await sleep(waitMs);
+        init.signal?.throwIfAborted();
         continue;
       }
 
@@ -446,27 +449,41 @@ export class EvrenClient implements EvrenGateway {
     const decoder = new TextDecoder();
     let buf = '';
     let produced = false;
+    /** Tek bir SSE satırını çözer; `[DONE]` gelince `done: true` döner. */
+    const parseLine = (raw: string): { done: boolean; piece?: string } => {
+      const line = raw.trim();
+      if (!line.startsWith('data:')) return { done: false };
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return { done: true };
+      try {
+        const json = JSON.parse(data) as { choices?: Array<{ delta?: { content?: string | null } }> };
+        return { done: false, piece: json.choices?.[0]?.delta?.content ?? undefined };
+      } catch {
+        return { done: false }; // Bozuk satırı atla
+      }
+    };
     try {
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) {
+          // Son satır yeni satırla bitmemiş olabilir
+          buf += decoder.decode();
+          const last = parseLine(buf);
+          if (last.piece) {
+            produced = true;
+            yield last.piece;
+          }
+          break;
+        }
         buf += decoder.decode(value, { stream: true });
         let nl: number;
         while ((nl = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, nl).trim();
+          const parsed = parseLine(buf.slice(0, nl));
           buf = buf.slice(nl + 1);
-          if (!line.startsWith('data:')) continue;
-          const data = line.slice(5).trim();
-          if (data === '[DONE]') return;
-          try {
-            const json = JSON.parse(data) as { choices?: Array<{ delta?: { content?: string | null } }> };
-            const piece = json.choices?.[0]?.delta?.content;
-            if (piece) {
-              produced = true;
-              yield piece;
-            }
-          } catch {
-            // Bozuk satırı atla
+          if (parsed.done) return;
+          if (parsed.piece) {
+            produced = true;
+            yield parsed.piece;
           }
         }
       }

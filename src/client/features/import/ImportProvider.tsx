@@ -1,6 +1,7 @@
 import { Check, CircleNotch, FileArrowUp, FilePdf, FileText, Image as ImageIcon } from '@phosphor-icons/react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { DocumentDetail, ImportStage, OcrModel } from '../../../shared/types.js';
+import { toast } from 'sonner';
 import { navigate } from '@/app/router';
 import { useLibrary } from '@/app/store';
 import { EbruCover } from '@/design/EbruCover';
@@ -65,6 +66,8 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  /** İçe aktarma sürerken yeni dosya (sürükle-bırak, komut paleti) durumu sıfırlamasın */
+  const runningRef = useRef(false);
 
   const choose = useCallback((f: File) => {
     if (f.size > MAX) {
@@ -91,6 +94,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const openImport = useCallback(
     (f?: File) => {
       setOpen(true);
+      if (runningRef.current) return;
       if (f) choose(f);
       else {
         setFile(null);
@@ -101,15 +105,21 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   );
 
   const importSample = useCallback(async () => {
-    const res = await fetch('/ornek-not.md');
-    const text = await res.text();
-    openImport(new File([text], 'Örnek not — Transformer ve RAG.md', { type: 'text/markdown' }));
+    try {
+      const res = await fetch('/ornek-not.md');
+      if (!res.ok) throw new Error(`Örnek not yüklenemedi (${res.status}).`);
+      const text = await res.text();
+      openImport(new File([text], 'Örnek not — Transformer ve RAG.md', { type: 'text/markdown' }));
+    } catch (err) {
+      toast.error(humanError(err));
+    }
   }, [openImport]);
 
   const run = useCallback(async () => {
     if (!file) return;
     const ac = new AbortController();
     abortRef.current = ac;
+    runningRef.current = true;
     setPhase({ kind: 'running', stage: 'upload', reached: ['upload'] });
     try {
       await api.importDocument(
@@ -142,6 +152,8 @@ export function ImportProvider({ children }: { children: ReactNode }) {
       if (ac.signal.aborted) return;
       if (err instanceof ClientApiError && err.code === 'terms_not_accepted') setPhase({ kind: 'terms' });
       else setPhase({ kind: 'error', message: humanError(err) });
+    } finally {
+      runningRef.current = false;
     }
   }, [file, title, ocr, refreshDocuments, refreshStatus]);
 

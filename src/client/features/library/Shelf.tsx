@@ -18,6 +18,8 @@ import { SkipLink } from '@/ui/skip-link';
 import { Tip } from '@/ui/tooltip';
 import { useImport } from '../import/ImportProvider';
 import { Dock } from '../listen/Dock';
+import { cancelEpisode } from '../listen/jobs';
+import { usePlayer } from '../listen/PlayerProvider';
 import { ShelfAsk } from './ShelfAsk';
 
 function Quota() {
@@ -166,6 +168,7 @@ function Welcome() {
 export function Shelf() {
   const { documents, refreshDocuments, setCommandOpen } = useLibrary();
   const { openImport } = useImport();
+  const player = usePlayer();
   const [deleting, setDeleting] = useState<DocumentSummary | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -174,6 +177,9 @@ export function Shelf() {
     setBusy(true);
     try {
       await api.deleteDocument(deleting.id);
+      // Belgenin ses dosyaları da silindi: çalan bölümü ve süren üretimi bırak
+      if (player.episode?.documentId === deleting.id) player.clear();
+      cancelEpisode(deleting.id);
       toast('Belge silindi', { description: deleting.title });
       setDeleting(null);
       await refreshDocuments();

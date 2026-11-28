@@ -1,7 +1,7 @@
 import { ChatCircleText, Copy, NotePencil, Sparkle } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import type { NoteAnchor } from '../../../shared/types.js';
+import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { floatSurface } from '@/ui/popover';
 import { useDoc } from './DocContext';
@@ -113,8 +113,7 @@ export function SelectionBar({ containerRef }: { containerRef: React.RefObject<H
       label: 'Kopyala',
       icon: Copy,
       run: () => {
-        void navigator.clipboard?.writeText(sel.text);
-        toast('Kopyalandı');
+        void copyText(sel.text);
         done();
       },
     },
