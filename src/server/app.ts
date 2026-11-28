@@ -178,7 +178,7 @@ export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono 
     const formData = await c.req.formData();
     const file = formData.get('file');
     if (!(file instanceof File)) {
-      throw new DocumentValidationError('Lütfen bir dosya seçin (field: file).');
+      throw new DocumentValidationError('Bir dosya seç.');
     }
 
     const titleField = formData.get('title');

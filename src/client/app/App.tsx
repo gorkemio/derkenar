@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/ui/dialog';
 import { Kbd } from '@/ui/kbd';
 import { Toaster } from '@/ui/toaster';
@@ -11,8 +11,6 @@ import { Room } from '../features/listen/Room';
 import { DocumentRoute } from '../features/reader/DocumentView';
 import { useRoute } from './router';
 import { LibraryProvider } from './store';
-
-const Kit = import.meta.env.DEV ? lazy(() => import('../features/kit/Kit')) : null;
 
 const SHORTCUTS: Array<[string[], string]> = [
   [['⌘', 'K'], 'Komut paleti, arama'],
@@ -59,13 +57,6 @@ function Shortcuts() {
 function Screens() {
   const route = useRoute();
   if (route.name === 'doc') return <DocumentRoute key={route.id} id={route.id} page={route.page} block={route.block} />;
-  if (route.name === 'kit' && Kit) {
-    return (
-      <Suspense fallback={null}>
-        <Kit />
-      </Suspense>
-    );
-  }
   return <Shelf />;
 }
 

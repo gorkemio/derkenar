@@ -4,16 +4,13 @@ import { useSyncExternalStore } from 'react';
  * Adres çubuğuna bağlı küçük yönlendirici (hash tabanlı, geri tuşu çalışır).
  *   #/            → Raf
  *   #/b/:id       → Belge   (isteğe bağlı ?s=sayfa&p=blok: o paragrafa git)
- *   #/_kit        → Tasarım kiti (geliştirme)
  */
 export type Route =
   | { name: 'shelf' }
-  | { name: 'doc'; id: string; page?: number; block?: number }
-  | { name: 'kit' };
+  | { name: 'doc'; id: string; page?: number; block?: number };
 
 function parse(hash: string): Route {
   const h = hash.replace(/^#/, '') || '/';
-  if (h.startsWith('/_kit')) return { name: 'kit' };
   const m = h.match(/^\/b\/([^/?]+)(?:\?(.*))?$/);
   if (m) {
     const q = new URLSearchParams(m[2] ?? '');
@@ -51,7 +48,6 @@ export function useRoute(): Route {
 }
 
 export function hrefFor(route: Route): string {
-  if (route.name === 'kit') return '#/_kit';
   if (route.name === 'doc') {
     const q = new URLSearchParams();
     if (route.page) q.set('s', String(route.page));

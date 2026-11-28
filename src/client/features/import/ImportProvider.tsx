@@ -75,6 +75,17 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     setFile(f);
     setTitle(titleFrom(f.name));
     setPhase({ kind: 'ready' });
+    // Metin dosyalarında ilk başlık daha iyi bir varsayılan başlıktır
+    if (isText(f)) {
+      void f
+        .slice(0, 4096)
+        .text()
+        .then((t) => {
+          const h = t.match(/^\s*#\s+(.+)$/m)?.[1]?.trim();
+          if (h) setTitle((cur) => (cur === titleFrom(f.name) ? h.slice(0, 140) : cur));
+        })
+        .catch(() => {});
+    }
   }, []);
 
   const openImport = useCallback(

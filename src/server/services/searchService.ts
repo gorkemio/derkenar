@@ -97,7 +97,7 @@ export class SearchService {
     if (citations.length === 0) {
       return {
         answer:
-          'Bu soruyla eşleşen bir belge parçası bulunamadı. Önce bir belge yüklediğinizden veya farklı anahtar kelimeler denediğinizden emin olun.',
+          'Bu soruyla eşleşen bir parça bulunamadı. Önce bir belge eklediğinden emin ol ya da farklı kelimelerle dene.',
         model,
         citations: [],
       };

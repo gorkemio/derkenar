@@ -12,6 +12,13 @@ import { Kbd } from '@/ui/kbd';
 import { useImport } from '../import/ImportProvider';
 import { usePlayer } from '../listen/PlayerProvider';
 
+/** Arama alıntısı: biçim işaretleri atılır; parça kelime ortasından başlıyorsa yarım kelime kesilir. */
+function snippet(text: string) {
+  let t = text.replace(/[#*`>]/g, '').replace(/\s+/g, ' ').trim();
+  if (/^[a-zçğıöşü]/.test(t)) t = `…${t.slice(t.indexOf(' ') + 1)}`;
+  return t.length > 220 ? `${t.slice(0, 220).replace(/\s+\S*$/, '')}…` : t;
+}
+
 /** Belge ekranına "bu belgeye sor" iletmek için olay adı */
 export const ASK_EVENT = 'derkenar:ask';
 
@@ -93,7 +100,7 @@ export function CommandMenu() {
                       <span className="shrink-0 text-meta text-ink-3">s.{h.pageNumber}</span>
                     </span>
                     <span className="mt-0.5 line-clamp-2 block font-read text-[0.8125rem] leading-snug text-ink-2">
-                      {h.content.replace(/[#*`>]/g, '').replace(/\s+/g, ' ').slice(0, 220)}
+                      {snippet(h.content)}
                     </span>
                   </span>
                 </CommandItem>

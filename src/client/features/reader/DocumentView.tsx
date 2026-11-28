@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 import { Kbd } from '@/ui/kbd';
 import { Sheet, SheetContent } from '@/ui/sheet';
+import { SkipLink } from '@/ui/skip-link';
 import { Tip } from '@/ui/tooltip';
 import { ASK_EVENT } from '../command/CommandMenu';
 import { Dock } from '../listen/Dock';
@@ -165,6 +166,7 @@ function Reader({ initialPage, initialBlock }: { initialPage?: number; initialBl
 
   return (
     <div className="flex h-dvh">
+      <SkipLink target="belge-metni" />
       <div className="relative min-w-0 flex-1">
         <div ref={scrollRootRef} className="h-full overflow-y-auto [scrollbar-gutter:stable]">
           <div
@@ -209,7 +211,7 @@ function Reader({ initialPage, initialBlock }: { initialPage?: number; initialBl
             <div className="sticky top-28 hidden self-start lg:block">
               <Fihrist headings={headings} pages={pages.map((p) => p.page)} scrollRoot={scrollRootRef} onJump={jump} />
             </div>
-            <article className="read mx-auto w-full max-w-(--measure) text-ink">
+            <article id="belge-metni" tabIndex={-1} className="read mx-auto w-full max-w-(--measure) text-ink outline-none">
               <header ref={headerRef} className="flex items-end gap-6 pt-14 pb-10 font-ui sm:pt-20">
                 <EbruCover seed={doc.id} label={false} className="w-20 shrink-0 sm:w-24" />
                 <div className="min-w-0 pb-1">

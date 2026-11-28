@@ -1,37 +1,26 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png" />
-    <img src="docs/assets/banner-light.png" alt="Derkenar" width="420" />
+    <img src="docs/assets/banner-light.png" alt="Derkenar" width="440" />
   </picture>
 </p>
 
 <p align="center">
-  PDF'leri ve defter fotoğraflarını okunabilir, sorgulanabilir ve dinlenebilir hâle getiren,<br />
+  PDF'leri ve defter fotoğraflarını okunabilir, sayfa atıflı sorgulanabilir ve dinlenebilir hâle getiren,<br />
   yerelde çalışan Türkçe ders notu stüdyosu.
 </p>
 
 <p align="center">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-18181b?style=flat-square&logo=react&logoColor=61dafb" />
-  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7.0-18181b?style=flat-square&logo=typescript&logoColor=3178c6" />
-  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-18181b?style=flat-square&logo=vite&logoColor=9135ff" />
-  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-18181b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" />
-  <img alt="Hono" src="https://img.shields.io/badge/Hono-4-18181b?style=flat-square&logo=hono&logoColor=ff5b11" />
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A522.13-18181b?style=flat-square&logo=nodedotjs&logoColor=5fa04e" />
-  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/Lisans-MIT-18181b?style=flat-square" /></a>
+  <img src="docs/screenshots/okuyucu.png" alt="Belge sahnede, sorular ve yanıtlar sayfanın kenarında" width="100%" />
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/okuyucu.png" alt="Derkenar okuyucu ve ses stüdyosu" width="100%" />
-</p>
-
----
-
-> **Derkenar**, eski kitaplarda sayfa kenarına düşülen açıklama notunun adıdır. Uygulama da tam olarak bunu yapar: notunu okurken yanında durur, sorularını sayfa atfıyla yanıtlar ve konuyu iki sunuculu kısa bir podcast olarak anlatır.
+> **Derkenar**, eski yazmalarda sayfa kenarına düşülen açıklama notunun adıdır. Uygulama da bunu yapar: belge sahnede kalır, sorduğun sorular ve yanıtlar sayfanın kenarına düşer, her yanıt dayandığı paragrafı gösterir. Notu bir de iki sunuculu kısa bir sohbet olarak dinleyebilirsin.
 
 ## İçindekiler
 
 - [Neler yapabilir?](#neler-yapabilir)
 - [Ekran görüntüleri](#ekran-görüntüleri)
+- [Tasarım](#tasarım)
 - [Nasıl çalışır?](#nasıl-çalışır)
 - [Kurulum](#kurulum)
 - [Kullanım](#kullanım)
@@ -42,43 +31,54 @@
 
 ## Neler yapabilir?
 
-| | |
-|---|---|
-| **📄 OCR ve şema çıkarımı** | PDF (en fazla 20 sayfa), PNG/JPG/WEBP defter fotoğrafı, Markdown veya düz metin yükle. Metin sayfa sayfa çıkarılır; akış şemaları ve grafikler temizlenmiş **SVG** olarak ayrıca saklanır. |
-| **🔎 Anlamsal arama** | Türkçe gömme modeliyle dizinlenen parçalar arasında vektör araması yapılır, adaylar yeniden sıralayıcıyla puanlanır. |
-| **💬 Kaynaklı sohbet** | Sorular yalnızca belgedeki parçalara dayanarak yanıtlanır. Her iddianın yanında sayfa çipi bulunur; üzerine gelince alıntı açılır, tıklayınca okuyucu o sayfaya gider. |
-| **🎙️ Mini podcast ve sesli özet** | Belgeden iki sunuculu bir sohbet ya da tek sesli bir özet senaryosu yazılır, Türkçe seslerle (Deniz, Ece, Emre, Kaan) 48 kHz olarak seslendirilir. Transkript sesle senkron ilerler. |
-| **⌘K komut paleti** | Belgeler arasında geçiş, "bu belgeye sor", kaynak ekleme ve tema değiştirme klavyeden yapılır. |
-| **🌗 Açık / koyu tema** | Sistem tercihini izler; iki tema da aynı özenle tasarlandı. Dar ekranlarda düzen kendini toparlar. |
+**Oku.** PDF (en çok 20 sayfa), defter fotoğrafı, Markdown ya da düz metin ekle. Metin sayfa sayfa çıkarılır, şemalar metindeki yerinde temizlenmiş SVG şekiller olarak durur. Fihrist, okuma boyutu ve iki tema (Gece, Kâğıt) okumayı kolaylaştırır.
+
+**Kenara sor.** Sorular yalnızca belgedeki parçalara dayanarak, yazılırken akarak yanıtlanır. Bekleme satırı gerçek aşamayı söyler: kaynaklar aranıyor, sıralanıyor, yazılıyor. Yanıttaki harfli atıfların üzerine gelince sayfadaki paragraf işaretlenir, tıklayınca sayfa oraya kayar. Bir pasajı seçip **Açıkla** diyebilir, pasajla ilgili soru sorabilir ya da kendi notunu düşebilirsin. Bütün notlar saklanır.
+
+**Rafın tamamına sor.** Raf ekranından bütün belgelere aynı anda soru sorabilir, ⌘K ile bütün belgelerde anlamsal arama yapabilirsin; sonuç seçilince ilgili paragraf açılır.
+
+**Dinle.** Belgeden iki sunuculu bir sohbet ya da tek sesli bir özet üret. Dört Türkçe ses (Deniz, Ece, Emre, Kaan) önceden dinlenebilir. Üretim gerçek ilerlemeyle izlenir ve arka planda sürer. Bölüm altta yüzen bir oynatıcıda çalar; açınca, transkriptin şarkı sözü gibi aktığı bir dinleme odasına dönüşür.
+
+**Her belgenin kendi kapağı var.** Kapaklar, belge kimliğinden geleneksel ebru tekniğinin matematiğiyle üretilir: battal, gelgit, taraklı ve bülbül yuvası desenleri, beş klasik palet.
 
 ## Ekran görüntüleri
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/kaynakli-sohbet.png" alt="Kaynaklı sohbet" /></td>
-    <td width="50%"><img src="docs/screenshots/ses-studyosu.png" alt="Ses stüdyosu" /></td>
+    <td width="50%"><img src="docs/screenshots/raf.png" alt="Raf" /></td>
+    <td width="50%"><img src="docs/screenshots/secim-kagit.png" alt="Seçim çubuğu, Kâğıt teması" /></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Kaynaklı sohbet</b> · işlem adımları ve sayfa atıflı yanıt</sub></td>
-    <td align="center"><sub><b>Ses stüdyosu</b> · sunucu seçimi ve senkron transkript</sub></td>
+    <td align="center"><sub><b>Raf</b> · ebru kapaklı defterler ve bütün notlara soru</sub></td>
+    <td align="center"><sub><b>Kâğıt</b> · seçili pasaja açıkla, sor, not düş</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/diyagramlar.png" alt="Diyagramlar" /></td>
-    <td width="50%"><img src="docs/screenshots/komut-paleti.png" alt="Komut paleti" /></td>
+    <td width="50%"><img src="docs/screenshots/oda.png" alt="Dinleme odası" /></td>
+    <td width="50%"><img src="docs/screenshots/yeni-bolum-kagit.png" alt="Yeni bölüm" /></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Diyagramlar</b> · belgeden çıkarılan SVG şemalar</sub></td>
-    <td align="center"><sub><b>Komut paleti</b> · ⌘K ile her yerden soru sor</sub></td>
+    <td align="center"><sub><b>Dinleme odası</b> · şarkı sözü gibi akan transkript</sub></td>
+    <td align="center"><sub><b>Yeni bölüm</b> · sunucuları seç, seslerini önceden dinle</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/bos-ekran.png" alt="İlk açılış" /></td>
-    <td width="50%" align="center"><img src="docs/screenshots/mobil.png" alt="Mobil görünüm" width="46%" /></td>
+    <td width="50%"><img src="docs/screenshots/palet.png" alt="Komut paleti araması" /></td>
+    <td width="50%"><img src="docs/screenshots/ilk-acilis.png" alt="İlk açılış" /></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>İlk açılış</b> · sürükle-bırak ve işlem hattı</sub></td>
-    <td align="center"><sub><b>Mobil</b> · daraltılmış kütüphane ve yüzen oynatıcı</sub></td>
+    <td align="center"><sub><b>⌘K</b> · bütün belgelerde anlamsal arama</sub></td>
+    <td align="center"><sub><b>İlk açılış</b> · dosyayı bırak ya da örnek notla dene</sub></td>
   </tr>
 </table>
+
+<p align="center"><img src="docs/screenshots/mobil.png" alt="Mobil görünüm" width="300" /></p>
+
+## Tasarım
+
+- **İki tema.** Varsayılan **Gece**: sıcak siyah zemin, altın işaret rengi. **Kâğıt**: açık kâğıt, kırmızı mürekkep (sürh). "Aa" menüsünden Sistem'i de seçebilirsin. Renkler `light-dark()` ile tanımlıdır; dinleme odası her temada Gece'dir.
+- **Tek vurgu rengi.** İşaret rengi yalnızca "kenara düşülen" şeylerde kullanılır: atıflar, not numaraları, etkin durum ve ana eylem.
+- **Yazı.** Başlıklar Bricolage Grotesque, arayüz Instrument Sans, okuma metni Literata. Üçü de yerelden yüklenir.
+- **Logo.** Baş aşağı çevrilmiş paragraf işareti (¶): kenara düşülen işaret, çift gövdeli bir "d".
+- **Erişilebilirlik.** Metin renkleri iki temada da WCAG AA kontrastını karşılar. Her şey klavyeyle kullanılabilir, azaltılmış hareket tercihine uyulur.
 
 ## Nasıl çalışır?
 
@@ -90,8 +90,8 @@ flowchart LR
     B -->|parçalama| C[(SQLite)]
     C -->|qwen3-embedding-8b| D[Vektör araması]
     D -->|qwen3-reranker-8b| E[En alakalı parçalar]
-    E -->|gemma-4-31b · glm-5.3| F[Sayfa atıflı yanıt]
-    E -->|gemma-4-31b · glm-5.3| G[Podcast senaryosu]
+    E -->|gemma-4-31b · glm-5.3, akışlı| F[Atıflı yanıt → kenar notu]
+    E -->|gemma-4-31b · glm-5.3| G[Bölüm senaryosu]
     G -->|voxcpm2 · 48 kHz| H[WAV + zaman damgalı transkript]
 ```
 
@@ -100,10 +100,10 @@ flowchart LR
 | OCR ve şema çıkarımı | `dots-ocr`, `deepseek-ocr-2` | `POST /v1/ocr` |
 | Gömme (1024 boyut, Matryoshka) | `qwen3-embedding-8b` | `POST /v1/embeddings` |
 | Yeniden sıralama | `qwen3-reranker-8b` | `POST /v1/rerank` |
-| Yanıt ve senaryo | `gemma-4-31b` (hızlı), `glm-5.3` (derin akıl yürütme) | `POST /v1/chat/completions` |
+| Yanıt ve senaryo | `gemma-4-31b` (hızlı), `glm-5.3` (derin) | `POST /v1/chat/completions` |
 | Seslendirme | `voxcpm2` (`deniz`, `ece`, `emre`, `kaan`) | `POST /v1/audio/speech` |
 
-Ses parçaları `ffmpeg` gerektirmeden, saf TypeScript ile tek bir WAV dosyasında birleştirilir; her repliğin başlangıç ve bitiş zamanı transkripte yazılır. Belgeler, parçalar, vektörler ve bölümler Node'un yerleşik `node:sqlite` modülüyle yerel bir veritabanında tutulur, dışarıya yalnızca EVREN API çağrıları gider.
+Arama sonuçları, okuyucunun kullandığı blok ayrıştırıcıyla aynı kurallarla sayfadaki paragraflara eşlenir; böylece atıflar doğru paragrafı işaretler. Ses parçaları `ffmpeg` gerektirmeden saf TypeScript ile tek bir WAV dosyasında birleştirilir. Belgeler, vektörler, notlar ve bölümler Node'un yerleşik `node:sqlite` modülüyle yerel bir veritabanında tutulur; dışarıya yalnızca EVREN API çağrıları gider.
 
 ## Kurulum
 
@@ -139,80 +139,82 @@ Geliştirme sunucusunu başlat:
 pnpm dev
 ```
 
-Arayüz [http://localhost:5173](http://localhost:5173) adresinde açılır; API `3001` portunda çalışır ve Vite tarafından `/api` ile `/media` yollarına yönlendirilir.
-
-İlk açılışta EVREN kullanım şartlarını onaylaman istenir; sol paneldeki **Şartları onayla** düğmesi bunu bir kez yapman için yeterli.
+Arayüz [http://localhost:5173](http://localhost:5173) adresinde açılır; API `3001` portunda çalışır. İlk kaynağı eklemeden önce EVREN kullanım şartlarını bir kez onaylaman istenir.
 
 ## Kullanım
 
-1. **Kaynak ekle** — Dosyayı ilk açılış ekranına sürükle ya da sol paneldeki *Kaynak ekle* düğmesini kullan. Şema içeren belgeler için `dots-ocr`, uzun düz metinler için `deepseek-ocr-2` seç.
-2. **Oku** — *Okuyucu* sekmesinde sayfalar arasında gez; metindeki şema çiplerine tıklayınca *Diyagramlar* sekmesine geçilir.
-3. **Sor** — *Ara & Sor* sekmesinde soru yaz. Kapsamı "bu belge" ile "tüm kütüphane" arasında değiştirebilir, yalnızca ilgili parçaları görmek için *Sadece ara*'yı kullanabilirsin.
-4. **Dinle** — *Stüdyo* panelinden biçimi, sunucu seslerini, uzunluğu ve konuşma hızını seç. Hazır olan bölüm WAV ve Markdown transkript olarak indirilebilir.
+1. **Kaynak ekle.** Dosyayı pencerenin herhangi bir yerine bırak ya da **Yeni kaynak**'ı kullan. Denemek için ilk açılıştaki **Örnek notla dene** yeterli.
+2. **Oku.** Belge tek akışta kayar; şekiller metindeki yerinde durur. Soldaki fihristten bölümler arasında geçebilirsin.
+3. **Kenara sor.** Sağdaki alana yaz ya da bir pasajı seçip **Açıkla**, **Sor** veya **Not düş** de. Atıf harflerinin üzerine gelince kaynak paragraf işaretlenir.
+4. **Dinle.** Üst çubuktaki **Dinle** menüsünden yeni bölüm oluştur. Oynatıcıdaki kapağa basınca dinleme odası açılır.
 
 **Klavye kısayolları**
 
 | Kısayol | İşlev |
 |---|---|
-| <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> | Komut paleti |
-| <kbd>Enter</kbd> | Soruyu gönder |
-| <kbd>Shift</kbd> + <kbd>Enter</kbd> | Yeni satır |
-| <kbd>←</kbd> <kbd>→</kbd> | Sekmeler arasında geçiş (sekme odaktayken) · oynatıcıda 5 sn ileri/geri |
-| <kbd>Space</kbd> | Oynat / duraklat (dalga formu odaktayken) |
+| <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> | Komut paleti, arama, bu belgeye sor |
+| <kbd>/</kbd> | Kenardaki soru alanına geç |
+| <kbd>Enter</kbd> · <kbd>Shift</kbd> + <kbd>Enter</kbd> | Gönder · yeni satır |
+| <kbd>?</kbd> | Kısayol listesi |
+| <kbd>Boşluk</kbd> | Oynat, duraklat (dinleme odasında) |
+| <kbd>←</kbd> <kbd>→</kbd> | 5 saniye geri, ileri (dalga formu odaktayken) |
+| <kbd>Esc</kbd> | Odayı küçült, pencereyi kapat |
 
 ## Proje yapısı
 
 ```
 derkenar/
 ├── src/
-│   ├── client/                 # React 19 + Tailwind 4 arayüzü
-│   │   ├── components/
-│   │   │   ├── brand/          # Derkenar logosu
-│   │   │   ├── ui/             # Düğme, oynatıcı, transkript, atıf, komut paleti vb.
-│   │   │   ├── DocumentReader.tsx
-│   │   │   ├── SearchAndQA.tsx
-│   │   │   ├── PodcastStudio.tsx
-│   │   │   └── Sidebar.tsx
-│   │   ├── lib/                # Tema, dalga formu çözümleme, yardımcılar
-│   │   └── styles.css          # Tasarım token'ları (açık/koyu)
-│   ├── server/                 # Hono API sunucusu
-│   │   ├── services/           # Belge, arama ve ses servisleri
-│   │   ├── evrenClient.ts      # EVREN Gateway istemcisi (yeniden deneme, kota)
-│   │   ├── db.ts               # node:sqlite şeması
-│   │   ├── wavBuilder.ts       # PCM → WAV birleştirme
-│   │   └── __tests__/
-│   └── shared/types.ts         # İstemci ve sunucunun ortak tipleri
-├── public/favicon.svg
-└── docs/                       # README görselleri
+│   ├── client/
+│   │   ├── app/          # Kabuk, yönlendirme, uygulama durumu, görünüm ayarları
+│   │   ├── design/       # Renk ve yazı token'ları, ebru motoru (JS + WebGL2), logo
+│   │   ├── features/
+│   │   │   ├── library/  # Raf, ilk açılış, bütün notlara soru
+│   │   │   ├── reader/   # Okuyucu, dizgi, şekiller, fihrist, seçim çubuğu
+│   │   │   ├── margin/   # Kenar: notlar, akan yanıt, atıflar, soru alanı
+│   │   │   ├── listen/   # Oynatıcı, dinleme odası, yeni bölüm
+│   │   │   ├── import/   # Kaynak ekleme ve pencereye bırakma
+│   │   │   └── command/  # Komut paleti
+│   │   ├── ui/           # Düğme, pencere, menü, ipucu, seçici, bildirim
+│   │   └── lib/          # API istemcisi, SSE okuyucu, tema, biçimlendirme
+│   ├── server/           # Hono API, EVREN istemcisi, servisler, node:sqlite, testler
+│   └── shared/           # Ortak tipler ve blok ayrıştırıcı
+├── public/               # Favicon, örnek not
+└── docs/                 # README görselleri
 ```
 
 ## API
 
 | Yöntem | Yol | Açıklama |
 |---|---|---|
-| `GET` | `/api/status` | Anahtar, şart onayı ve günlük kota durumu |
+| `GET` | `/api/status` | Anahtar, şart onayı ve günlük kota |
 | `POST` | `/api/terms/accept` | EVREN kullanım şartlarını onaylar |
-| `GET` | `/api/documents` | Belge listesi |
-| `POST` | `/api/documents` | Belge yükler (`multipart/form-data`: `file`, `ocrModel`, `title?`) |
-| `GET` | `/api/documents/:id` | Sayfalar ve diyagramlarla belge ayrıntısı |
-| `DELETE` | `/api/documents/:id` | Belgeyi ve bağlı tüm verileri siler |
-| `POST` | `/api/search` | Anlamsal arama (`query`, `documentId?`, `topK?`) |
-| `POST` | `/api/qa` | Kaynaklı yanıt (`query`, `documentId?`, `model`) |
+| `GET` | `/api/documents` | Belge listesi (sayfa, şekil, bölüm, not sayılarıyla) |
+| `POST` | `/api/documents/stream` | Belge ekler; aşamaları SSE ile bildirir |
+| `GET` · `DELETE` | `/api/documents/:id` | Belge ayrıntısı · silme |
+| `POST` | `/api/qa/stream` | Soru ya da açıklama; arama, sıralama, kaynaklar ve akan yanıt (SSE), sonunda not |
+| `POST` | `/api/search` | Anlamsal arama; sonuçlar paragraf eşlemesiyle |
+| `GET` · `POST` | `/api/documents/:id/notes` | Belgenin notları · kişisel not ekleme |
+| `GET` | `/api/notes` | Rafa sorulan sorular |
+| `PATCH` · `DELETE` | `/api/notes/:id` | Not düzenleme · silme |
 | `GET` | `/api/documents/:id/audio` | Belgenin bölümleri |
-| `POST` | `/api/documents/:id/audio` | Podcast veya sesli özet üretir |
-| `DELETE` | `/api/audio/:audioId` | Bölümü siler |
-| `GET` | `/media/audio/:filename` | WAV dosyası |
+| `POST` | `/api/documents/:id/audio/stream` | Bölüm üretir; senaryo, seslendirme ve birleştirme aşamaları (SSE) |
+| `DELETE` | `/api/audio/:id` | Bölümü siler |
+| `GET` | `/api/voices/:voice/sample` | Ses örneği (ilk istekte üretilir, önbelleğe alınır) |
+| `GET` | `/media/audio/:filename` | WAV dosyası (aralıklı istek desteğiyle) |
+
+Eski tek parça uç noktalar (`POST /api/documents`, `POST /api/qa`, `POST /api/documents/:id/audio`) da çalışmaya devam eder.
 
 ## Geliştirme
 
 ```bash
-pnpm dev      # API + arayüz (eşzamanlı, izleme modunda)
-pnpm test     # Vitest birim ve entegrasyon testleri
+pnpm dev      # API + arayüz (izleme modunda)
+pnpm test     # Vitest: sunucu, akışlar, paragraf eşlemesi, ebru motoru
 pnpm build    # Tip denetimi + üretim derlemesi (dist/client)
 pnpm start    # Derlenmiş arayüzü ve API'yi tek süreçte sunar
 ```
 
-Arayüz bileşenleri [shadcn/ui](https://ui.shadcn.com) ve [21st.dev](https://21st.dev) topluluk bileşenleri temel alınarak projenin tasarım diline uyarlandı; kaynak atıf bileşeni [Kokonut UI](https://kokonutui.com) (MIT) üzerine kuruludur.
+Arayüz bileşenleri Radix ve cmdk üzerine kuruludur; ikonlar Phosphor'dandır. Ebru motoru Aubrey Jaffer'in [matematiksel ebru](https://people.csail.mit.edu/jaffer/Marbling/) çalışmasına dayanır.
 
 ## Lisans
 

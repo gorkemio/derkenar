@@ -135,7 +135,7 @@ export function ShelfAsk() {
             <li key={n.id}>
               <button type="button" onClick={() => setShown(n)} className="flex w-full cursor-pointer items-baseline gap-3 text-left">
                 <span className="truncate font-read text-[0.875rem] text-ink-2 italic underline decoration-rule-strong underline-offset-4 hover:text-ink">{n.question}</span>
-                <span className="shrink-0 text-meta text-ink-4">{relativeDate(n.createdAt)}</span>
+                <span className="shrink-0 text-meta text-ink-3">{relativeDate(n.createdAt)}</span>
               </button>
             </li>
           ))}

@@ -20,7 +20,7 @@
   /* Yüzeyler */
   --paper: light-dark(#f5f4ef, #0e0d0c);
   --raised: light-dark(#fffefb, #1b1a18);
-  --sunken: light-dark(#ebe9e1, #151412);
+  --sunken: light-dark(#f0eee8, #151412);
   --float: light-dark(rgb(255 254 251 / 0.94), rgb(30 28 26 / 0.74));
 
   /* Mürekkep */

@@ -406,7 +406,7 @@ export class EvrenClient implements EvrenGateway {
       throw new EvrenApiError({
         status: 502,
         code: 'empty_completion',
-        message: 'Model boş yanıt döndürdü. Daha yüksek max_tokens ile tekrar deneyin.',
+        message: 'Model boş yanıt döndürdü. Biraz sonra yeniden dene.',
       });
     }
     return content.trim();

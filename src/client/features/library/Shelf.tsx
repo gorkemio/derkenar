@@ -14,6 +14,7 @@ import { Button } from '@/ui/button';
 import { Dialog, DialogContent } from '@/ui/dialog';
 import { Kbd } from '@/ui/kbd';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/ui/menu';
+import { SkipLink } from '@/ui/skip-link';
 import { Tip } from '@/ui/tooltip';
 import { useImport } from '../import/ImportProvider';
 import { Dock } from '../listen/Dock';
@@ -187,6 +188,7 @@ export function Shelf() {
 
   return (
     <div className="relative h-dvh">
+      <SkipLink target="raf-icerik" />
       <div className="h-full overflow-y-auto [scrollbar-gutter:stable]">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 bg-paper/85 px-4 backdrop-blur-xl sm:px-8">
           <Lockup className="text-[1.0625rem]" />
@@ -206,7 +208,7 @@ export function Shelf() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[76rem] px-4 pb-40 sm:px-8">
+        <main id="raf-icerik" tabIndex={-1} className="mx-auto max-w-[76rem] px-4 pb-40 outline-none sm:px-8">
           <div className="pt-4">
             <SetupNotice />
           </div>

@@ -147,7 +147,7 @@ function NoteView({ note, n }: { note: Note; n: number }) {
 
         <div className="mt-2.5 flex items-center gap-3 text-meta">
           <Sources citations={note.citations} used={used} h={h} />
-          <span className="ml-auto text-ink-4">{relativeDate(note.createdAt)}</span>
+          <span className="ml-auto text-ink-3">{relativeDate(note.createdAt)}</span>
         </div>
       </div>
 

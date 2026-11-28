@@ -52,7 +52,7 @@ export class DocumentService {
 
     if (!isText && !isOcrSupported) {
       throw new DocumentValidationError(
-        'Desteklenmeyen dosya türü. PDF, PNG, JPEG, WebP, TXT veya MD yükleyebilirsiniz.',
+        'Bu dosya türü desteklenmiyor. PDF, PNG, JPEG, WebP, TXT ya da MD yükleyebilirsin.',
       );
     }
 
@@ -100,8 +100,10 @@ export class DocumentService {
     emit({ type: 'stage', stage: 'save' });
 
     const docId = crypto.randomUUID();
+    const firstHeading = extracted.fullText.match(/^\s*#{1,2}\s+(.+)$/m)?.[1]?.trim().slice(0, 140);
     const cleanTitle =
       params.title?.trim() ||
+      firstHeading ||
       path.basename(params.filename, ext).replace(/[-_]+/g, ' ').trim() ||
       params.filename;
 
