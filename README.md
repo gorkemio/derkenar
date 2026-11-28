@@ -131,7 +131,11 @@ EVREN_API_KEY=evren_llm_...
 EVREN_BASE_URL=https://evren-llmapi.ssyz.org.tr/v1
 PORT=3001
 DATA_DIR=./data
+HOST=127.0.0.1        # varsayılan: yalnızca bu bilgisayar
+ALLOWED_HOSTS=        # HOST=0.0.0.0 ile ağa açarken bu makinenin adresi (virgülle)
 ```
+
+> **Güvenlik.** Derkenar'da kimlik doğrulaması yoktur; bu yüzden sunucu varsayılan olarak yalnızca `127.0.0.1` üzerinde dinler. Başka sitelerden gelen istekler (CSRF) ve yabancı `Host` başlıkları (DNS rebinding) reddedilir. `HOST=0.0.0.0` yazarsan ağdaki herkes notlarını okuyabilir ve API kotanı kullanabilir.
 
 Geliştirme sunucusunu başlat:
 

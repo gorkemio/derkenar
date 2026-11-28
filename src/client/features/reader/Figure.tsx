@@ -1,7 +1,7 @@
 import { ArrowsOut, DownloadSimple } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import type { DiagramItem } from '../../../shared/types.js';
-import { safeRenderSvg } from '@/sanitize';
+import { safeRenderSvg, sanitizeSvgMarkup } from '@/sanitize';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent } from '@/ui/dialog';
 import { Tip } from '@/ui/tooltip';
@@ -14,8 +14,10 @@ function SvgPlate({ svg, className }: { svg: string; className?: string }) {
   return <div ref={ref} className={className} />;
 }
 
-export function downloadSvg(diagram: DiagramItem) {
-  const blob = new Blob([diagram.svgContent], { type: 'image/svg+xml;charset=utf-8' });
+export async function downloadSvg(diagram: DiagramItem) {
+  const markup = await sanitizeSvgMarkup(diagram.svgContent);
+  if (!markup) return;
+  const blob = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -57,7 +59,7 @@ export function Figure({ diagram, number }: { diagram: DiagramItem; number: numb
             </Button>
           </Tip>
           <Tip label="SVG olarak indir">
-            <Button variant="ghost" size="icon-sm" aria-label="SVG olarak indir" onClick={() => downloadSvg(diagram)}>
+            <Button variant="ghost" size="icon-sm" aria-label="SVG olarak indir" onClick={() => void downloadSvg(diagram)}>
               <DownloadSimple />
             </Button>
           </Tip>
@@ -72,7 +74,7 @@ export function Figure({ diagram, number }: { diagram: DiagramItem; number: numb
         >
           <SvgPlate svg={diagram.svgContent} className={`${plate} mt-4 min-h-[50vh] p-8 [&_svg]:max-h-[70vh]`} />
           <div className="mt-4 flex justify-end">
-            <Button variant="secondary" size="sm" onClick={() => downloadSvg(diagram)}>
+            <Button variant="secondary" size="sm" onClick={() => void downloadSvg(diagram)}>
               <DownloadSimple /> SVG olarak indir
             </Button>
           </div>

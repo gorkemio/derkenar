@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
 import { z } from 'zod';
 import { tr } from 'zod/locales';
@@ -9,7 +11,8 @@ import { VOICE_OPTIONS, type ApiStatus, type OcrModel, type VoiceId } from '../s
 import type { AppDatabase } from './db.js';
 import { EvrenApiError, type EvrenGateway } from './evrenClient.js';
 import { AudioService } from './services/audioService.js';
-import { DocumentService, DocumentValidationError } from './services/documentService.js';
+import { localOriginGuard } from './security.js';
+import { DocumentService, DocumentValidationError, MAX_FILE_BYTES } from './services/documentService.js';
 import { SearchService } from './services/searchService.js';
 import { buildWavFromSegments } from './wavBuilder.js';
 
@@ -108,13 +111,41 @@ const TermsAcceptSchema = z.object({
   version: z.number().int().positive(),
 });
 
-export function createApp(deps: { db: AppDatabase; evren: EvrenGateway }): Hono {
+/** Yükleme dışındaki JSON istekleri için üst sınır. */
+const MAX_JSON_BODY_BYTES = 1024 * 1024; // 1 MB
+/** Çok parçalı form başlıkları için dosya sınırının üstüne bırakılan pay. */
+const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;
+
+function tooLarge(message: string) {
+  return () =>
+    new Response(JSON.stringify({ error: { code: 'payload_too_large', message } }), {
+      status: 413,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+}
+
+export function createApp(deps: { db: AppDatabase; evren: EvrenGateway; allowedHosts?: readonly string[] }): Hono {
   const { db, evren } = deps;
   const documentService = new DocumentService(db, evren);
   const searchService = new SearchService(db, evren);
   const audioService = new AudioService(db, evren);
 
   const app = new Hono();
+
+  // Başka sitelerden gelen istekleri (CSRF) ve DNS rebinding'i engeller.
+  app.use('*', localOriginGuard({ allowedHosts: deps.allowedHosts }));
+  // Çerçeveye alınmayı (clickjacking) ve MIME koklamayı engeller. HSTS yerel http için anlamsız.
+  app.use('*', secureHeaders({ xFrameOptions: 'DENY', strictTransportSecurity: false }));
+
+  // Gövde, belleğe tamamen okunmadan önce sınırlanır.
+  const uploadLimit = bodyLimit({
+    maxSize: MAX_FILE_BYTES + MULTIPART_OVERHEAD_BYTES,
+    onError: tooLarge('Dosya boyutu en fazla 25 MB olabilir.'),
+  });
+  const jsonLimit = bodyLimit({ maxSize: MAX_JSON_BODY_BYTES, onError: tooLarge('İstek gövdesi çok büyük.') });
+  app.use('/api/*', (c, next) =>
+    c.req.path === '/api/documents' || c.req.path === '/api/documents/stream' ? uploadLimit(c, next) : jsonLimit(c, next),
+  );
 
   app.onError((err, c) => {
     if (err instanceof DocumentValidationError) {

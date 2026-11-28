@@ -5,7 +5,7 @@ import type { AppDatabase } from '../db.js';
 import type { EvrenGateway } from '../evrenClient.js';
 import { chunkPages, extractSvgDiagrams } from '../textProcessing.js';
 
-const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
+export const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
 const TEXT_EXTENSIONS = new Set(['.txt', '.md', '.markdown']);
 const OCR_EXTENSIONS = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.webp']);
